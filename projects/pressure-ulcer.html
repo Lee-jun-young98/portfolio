@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>욕창 단계 분류 AI | 이준영</title>
+<meta name="description" content="욕창 환부 이미지를 6개 단계로 분류하는 의료영상 AI 모델 개발, 45종 비교 실험 및 Grad-CAM 오류 분석">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../index.html">이준영</a>
+    <div class="links">
+      <a href="#overview">개요</a>
+      <a href="#arch">아키텍처</a>
+      <a href="#role">담당</a>
+      <a href="#impl">주요 구현</a>
+      <a href="#retro">트러블슈팅</a>
+      <a href="#result">결과</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="테마 전환">◐</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+
+  <header class="p-hero">
+    <div class="meta">(주)아크릴 · 2023.11 – 2024.08</div>
+    <h1>욕창 단계 분류 AI</h1>
+    <p class="tagline">욕창 환부 이미지를 6개 단계로 분류하는 의료영상 모델을 45가지 조합으로 비교 실험하고, Grad-CAM으로 판단 근거와 오류 유형을 분석했습니다.</p>
+    <dl class="facts">
+      <div><dt>기간</dt><dd>2023.11 – 2024.08</dd></div>
+      <div><dt>분류 대상</dt><dd>욕창 6개 단계<br>(1~4단계·미분류·심부조직손상)</dd></div>
+      <div><dt>비교 실험</dt><dd>CNN · Transformer 계열<br>45가지 조합 실험</dd></div>
+      <div><dt>핵심 성과</dt><dd>적용 프로젝트<br>식약처 임상시험 통과</dd></div>
+    </dl>
+  </header>
+
+  <section id="overview" class="prose">
+    <h2>개요</h2>
+    <p>상급종합병원이 제공한 욕창 환부 이미지를 바탕으로 <strong>6개 단계(1단계, 2단계, 3단계, 4단계, 미분류, 심부조직손상)</strong>를 분류하는 의료영상 AI 모델을 개발했습니다.</p>
+    <p>의료 데이터 특성상 특정 단계(예: 3단계)의 표본이 적고 촬영 환경(조명·채도·배경 노이즈) 편차가 컸습니다. 이를 해결하기 위해 CNN·Transformer 계열 백본, 데이터 클리닝·BBox 범위·증강, 클래스 불균형 대응 기법을 체계적으로 조합해 총 45가지 실험을 수행했고, 병원 데이터·외부 검증 데이터·AI Hub 데이터 등 다중 평가셋으로 일반화 성능을 검증했습니다.</p>
+  </section>
+
+  <section id="arch">
+    <h2>아키텍처</h2>
+    <figure class="arch">
+      <div class="arch-title">학습 · 비교 실험 파이프라인</div>
+      <div class="flow">
+        <div class="node in"><b>환부 이미지 · ROI</b><small>원본 이미지 · Crop BBox<br>6개 단계 라벨</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="group">
+          <span class="group-label">전처리 · 불균형 대응</span>
+          <div class="stack">
+            <div class="node"><b>전처리 · 정제</b><small>BBox 크기·클리닝 비교<br>Resize · CutMix · Blur</small></div>
+            <div class="node"><b>클래스 불균형 대응</b><small>DownSampling · Focal Loss</small></div>
+          </div>
+        </div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>모델 비교 실험 (45종)</b><small>CNN (BiT · BAM · STN)<br>Vision Transformer (ViT)</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node out"><b>다중 평가 · 오류 분석</b><small>병원 · 외부 검증 · AI Hub<br>Sensitivity · Grad-CAM++</small></div>
+      </div>
+      <figcaption>모델 구조·데이터 정제·손실 함수·샘플링 조합을 체계적으로 비교하고, 다중 평가셋에서 정확도와 단계별 민감도·특이도를 교차 검증했습니다.</figcaption>
+    </figure>
+
+    <figure class="arch">
+      <div class="arch-title">추론 · 판단 근거 시각화 흐름</div>
+      <div class="flow">
+        <div class="node in"><b>환부 입력 이미지</b><small>ROI Crop 영역 추출</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node"><b>전처리</b><small>Scale 변환 · Normalize</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>분류 모델 추론</b><small>Softmax 확률 산출<br>(TTA 비교 실험 포함)</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node out"><b>6단계 예측 · 시각화</b><small>최종 단계 분류<br>Grad-CAM 히트맵 검토</small></div>
+      </div>
+      <figcaption>추론 시 Softmax로 6개 단계 확률을 산출하고(TTA 비교 실험 병행), Grad-CAM으로 모델이 실제 환부 영역을 보고 판단했는지 확인했습니다.</figcaption>
+    </figure>
+  </section>
+
+  <section id="role" class="prose">
+    <h2>담당 업무</h2>
+    <ul>
+      <li><b>데이터 분석 및 정제 실험</b>: 단계별 클래스 불균형과 노이즈·BBox 크기 편차를 분석하고, 데이터 클리닝·DownSampling·증강 전략별 성능 변화를 검증했습니다.</li>
+      <li><b>모델 비교 실험 설계·수행</b>: CNN 계열(Big Transfer 기반 구조 및 BAM·STN 변형)과 Vision Transformer 계열을 포함해 총 45가지 조합을 비교 평가했습니다.</li>
+      <li><b>다중 평가셋 검증 및 오류 분석</b>: Accuracy뿐 아니라 6개 단계별 민감도(Sensitivity)·특이도(Specificity)를 평가하고, Grad-CAM/Grad-CAM++로 오분류 원인과 Negative Sample을 분석했습니다.</li>
+    </ul>
+  </section>
+
+  <section id="impl">
+    <h2>주요 구현</h2>
+    <ol class="steps">
+      <li><h4>CNN · Transformer 계열 45가지 비교 실험</h4><p>Big Transfer(ResNet 기반, BiT Hyper Rule 적용 및 BAM·STN 확장 변형, 512×512 입력)와 Vision Transformer(224×224 입력, CutMix 적용) 등 백본·입력 크기·증강·손실 함수(Focal Loss)·TTA 조합을 체계적으로 비교했습니다.</p></li>
+      <li><h4>데이터 클리닝 · ROI BBox · Blur 영향 검증</h4><p>단순 모델 변경만으로는 한계가 있어, 노이즈 샘플 정제(Cleaning), 환부 Crop BBox 여백 크기 변화, Blur 처리 등 데이터·전처리 축의 변수가 분류 성능에 미치는 영향을 별도 실험으로 검증했습니다.</p></li>
+      <li><h4>클래스 불균형과 소수 단계 민감도 비교 실험</h4><p>데이터 수가 적은 단계(3단계 등)의 민감도가 떨어지는 문제를 확인하고, 클래스별 균형을 맞춘 DownSampling과 Focal Loss 조합을 비교 실험해 소수 클래스 민감도 변화를 검증했습니다.</p></li>
+      <li><h4>다중 데이터셋 기반 일반화 성능 검증</h4><p>내부 테스트셋에만 치우치지 않도록 병원 제공 데이터(90%), 추가 외부 평가 데이터(85%), AI Hub 공개 데이터(80%)까지 교차 검증해 촬영 환경이 다른 데이터에서의 일반화 성능을 확인했습니다.</p></li>
+      <li><h4>Grad-CAM / Grad-CAM++ 기반 오분류 원인 분석</h4><p>모델이 실제 환부 조직이 아닌 주변 털·채도·조명·이미지 왜곡 등에 반응하는 오탐 사례를 Grad-CAM 히트맵으로 시각화했습니다. 오분류가 잦은 3단계 사례와 Negative Sample 리스트를 정리해 의료진과 논의할 개선 근거로 활용했습니다.</p></li>
+    </ol>
+  </section>
+
+  <section id="retro" class="prose">
+    <h2>트러블슈팅 · 회고</h2>
+    <ul>
+      <li><b>DownSampling의 트레이드오프 고찰</b>: DownSampling으로 데이터 수가 적은 3단계의 민감도(Sensitivity)는 끌어올릴 수 있었지만, 전체 학습 데이터를 모두 활용하지 못하는 한계가 있었습니다. 이를 통해 단순 샘플링 축소보다 데이터 품질 정제와 손실 함수·증강 설계의 병행이 중요함을 확인했습니다.</li>
+      <li><b>시각적 설명 가능성(XAI)의 실무 가치</b>: 의료 AI에서는 전체 Accuracy가 높아도 비환부 영역을 보고 맞춘 모델은 임상 현장에서 신뢰할 수 없습니다. Grad-CAM으로 오탐 원인을 정성 분석해 데이터 수집·전처리 기준(털·채도·왜곡 보완)을 도출한 경험이 실제 임상시험 통과에 큰 밑거름이 되었습니다.</li>
+    </ul>
+  </section>
+
+  <section id="result">
+    <h2>결과</h2>
+    <div class="result-box">
+      <b>적용 프로젝트 식약처 임상시험 통과</b>
+      <span class="muted">정확도: 병원 제공 데이터 90%, 추가 평가 데이터 85%, AI Hub 데이터 80% · 6개 단계별 민감도 0.80~0.97</span>
+    </div>
+
+    <h3 style="margin-top:32px">사용 기술</h3>
+    <div class="tags">
+      <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">BiT</span>
+      <span class="tag">ViT</span><span class="tag">Focal Loss</span><span class="tag">TTA</span>
+      <span class="tag">Grad-CAM</span><span class="tag">Albumentations</span><span class="tag">scikit-learn</span>
+    </div>
+  </section>
+
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a> · 010-6667-5474</div>
+</footer>
+
+<script src="../assets/theme.js"></script>
+</body>
+</html>

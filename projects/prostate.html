@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전립선증식증 진단보조 | 이준영</title>
+<meta name="description" content="초음파 영상에서 전립선과 T존 영역을 분할하는 진단보조 모델 개발 및 데이터 정제·실험 (닥터앤서 2.0, NIPA)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../index.html">이준영</a>
+    <div class="links">
+      <a href="#overview">개요</a>
+      <a href="#arch">아키텍처</a>
+      <a href="#role">담당</a>
+      <a href="#impl">주요 구현</a>
+      <a href="#retro">트러블슈팅</a>
+      <a href="#result">결과</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="테마 전환">◐</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+
+  <header class="p-hero">
+    <div class="meta">(주)아크릴 · 2023.09 – 2024.02</div>
+    <h1>전립선증식증 진단보조 소프트웨어</h1>
+    <p class="tagline">초음파 영상에서 전립선과 T존 영역을 분할하는 진단보조 모델을 개발했습니다. 닥터앤서 2.0(NIPA) 과제입니다.</p>
+    <dl class="facts">
+      <div><dt>기간</dt><dd>2023.09 – 2024.02</dd></div>
+      <div><dt>데이터 검수</dt><dd>4종 초음파 기기<br>13,718건 육안 검수</dd></div>
+      <div><dt>핵심 기술</dt><dd>SAM · Med-SAM-Adapter<br>Focal + Dice Loss</dd></div>
+      <div><dt>핵심 성과</dt><dd>파라미터 약 2% 튜닝<br>mIoU 0.876</dd></div>
+    </dl>
+  </header>
+
+  <section id="overview" class="prose">
+    <h2>개요</h2>
+    <p>전립선증식증 진단을 보조하기 위해, 상급종합병원에서 수집한 4종 초음파 기기 영상에서 <strong>전립선(Front·Side)</strong>과 <strong>T존(Front·Side)</strong> 영역을 정밀하게 분할(Segmentation)하는 모델을 개발했습니다.</p>
+    <p>단순 모델 학습에 그치지 않고, Crop 기준으로 라벨링된 마스크를 원본 초음파 영상에 재매칭하는 알고리즘과 대규모 육안 검수로 데이터 품질을 확보했습니다. 또한 분할 결과를 후속 질환 분류(BOO·방광출구폐색, DUA·배뇨근저활성) 및 임상 CRF 데이터 결합 멀티모달 분류 실험까지 확장 탐색했습니다.</p>
+  </section>
+
+  <section id="arch">
+    <h2>아키텍처</h2>
+    <figure class="arch">
+      <div class="arch-title">학습 파이프라인 (Train)</div>
+      <div class="flow">
+        <div class="group">
+          <span class="group-label">데이터 준비 · 정제</span>
+          <div class="stack">
+            <div class="node"><b>기기별 균일 배분</b><small>상급종합병원 · 4종 초음파 기기<br>Train / Val / Test 분할</small></div>
+            <div class="node"><b>마스크 재매칭 · 검수</b><small>13,718건 육안 검수<br>반전·매칭 불량 제거</small></div>
+          </div>
+        </div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node"><b>전처리</b><small>ResizeLongestSide(1024)<br>Normalize · Tensor 변환</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>Med-SAM-Adapter</b><small>파라미터 약 2% 튜닝<br>Focal Loss + Dice Loss</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node out"><b>전립선 · T존 분할</b><small>Front · Side 평가<br>mIoU 0.876</small></div>
+      </div>
+      <figcaption>4종 초음파 기기의 데이터를 균일하게 배분하고, SAM 계열(Base·Large·Med-SAM) 비교를 거쳐 Med-SAM-Adapter 기반으로 경량 파인튜닝했습니다.</figcaption>
+    </figure>
+
+    <figure class="arch">
+      <div class="arch-title">추론 및 후속 분류 연계 흐름 (Inference)</div>
+      <div class="flow">
+        <div class="node in"><b>초음파 입력 영상</b><small>전립선 · T존 (Front / Side)</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node"><b>전처리</b><small>ResizeLongestSide(1024)<br>Normalize</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>부위·뷰별 모델 추론</b><small>Med-SAM-Adapter · SAM 계열</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node out"><b>분할 마스크 출력</b><small>전립선 · T존 영역 추출<br>후속 BOO·DUA 분류 입력</small></div>
+      </div>
+      <figcaption>전립선과 T존의 Front/Side 뷰 특성에 맞춰 검증된 모델을 적용해 분할 마스크를 생성하고, 후속 분류 태스크의 입력으로 연결했습니다.</figcaption>
+    </figure>
+  </section>
+
+  <section id="role" class="prose">
+    <h2>담당 업무</h2>
+    <ul>
+      <li><b>학습 데이터 정제·검수</b>: 4종 초음파 기기별 데이터를 균일하게 구성하고, Crop 마스크를 원본 영상에 재매칭한 뒤 13,718건을 육안 검수해 불량 데이터를 걸러냈습니다.</li>
+      <li><b>Segmentation 모델 비교·개발</b>: SAM Base·Large, Med-SAM, Med-SAM-Adapter를 비교 실험하고, 파라미터 약 2%만 튜닝하는 어댑터 방식으로 의료 초음파 도메인에 최적화했습니다.</li>
+      <li><b>후속 분류·멀티모달 실험 탐색</b>: 분할된 전립선·T존 영상 기반의 BOO/DUA 이미지 분류(ResNet·Xception) 및 임상 CRF 피처 결합 멀티모달 분류 실험을 수행했습니다.</li>
+    </ul>
+  </section>
+
+  <section id="impl">
+    <h2>주요 구현</h2>
+    <ol class="steps">
+      <li><h4>4종 초음파 기기 편차 대응 및 데이터 분할</h4><p>상급종합병원이 제공한 4종 초음파 기기마다 해상도·화질·표시 영역 특성이 달라 특정 기기에 과적합될 위험이 있었습니다. 기기별 비율을 균일하게 배분해 Train/Validation/Test 세트를 구성했습니다.</p></li>
+      <li><h4>Crop 마스크 원본 재매칭 및 13,718건 육안 검수</h4><p>기존 마스크가 라벨링 편의상 Crop된 영역 기준으로 작성되어 원본 초음파 영상과 좌표가 어긋나는 문제가 있었습니다. 이미지 매칭 알고리즘으로 마스크를 원본 영상에 재매칭하고, 13,718건을 직접 육안 검수해 상하·좌우 반전 및 매칭 불량 이미지를 식별·제거했습니다.</p></li>
+      <li><h4>SAM 계열 비교 및 Med-SAM-Adapter 경량 파인튜닝</h4><p>SAM 입력 규격에 맞춘 <code>ResizeLongestSide(1024)</code> 전처리와 <code>Focal Loss + Dice Loss</code>를 적용해 SAM Base·Large·Med-SAM을 비교했습니다. 최종적으로 Med-SAM-Adapter를 적용해 전체 파라미터의 약 2%만 학습하면서도 전립선·T존 분할에서 mIoU 0.876을 달성했습니다.</p></li>
+      <li><h4>부위·뷰별(Front / Side) 모델 검증</h4><p>전립선(Front·Side)과 T존(Front·Side)은 형태와 경계 선명도가 다르기 때문에 4개 뷰별로 각각 모델 성능을 비교·검증하고, 기기별 분할 결과를 정성·정량 평가했습니다.</p></li>
+      <li><h4>후속 질환 분류(BOO·DUA) 및 멀티모달 실험</h4><p>분할된 전립선·T존 이미지를 활용한 ResNet·Xception 분류 모델(CrossEntropy·Focal Loss, Flip 증강 비교)과, 이미지 피처에 임상 CRF 데이터를 결합한 멀티모달 분류 실험을 진행해 AUROC 변화를 분석했습니다.</p></li>
+    </ol>
+  </section>
+
+  <section id="retro" class="prose">
+    <h2>트러블슈팅 · 회고</h2>
+    <ul>
+      <li><b>Crop 마스크와 실서비스 입력 간 괴리 해결</b>: 초기 라벨링 데이터가 Crop 기준으로 제공되어 실제 원본 초음파 추론 환경과 맞지 않았습니다. 원본 재매칭과 전수 육안 검수에 공수를 투입해 데이터 신뢰도를 확보했고, 이후 프로젝트에서는 모델 개발 전 <strong>입출력 데이터 규격 사전 정의</strong>를 최우선으로 두게 되었습니다.</li>
+      <li><b>분할 → 분류 파이프라인 연계 시 데이터 정합성</b>: Segmentation 출력이 Classification과 멀티모달(CRF 결합) 입력으로 이어질 때 누락·불일치 샘플이 다수 발생하는 문제를 경험했습니다. 멀티모달 파이프라인에서는 모달리티 간 키 매칭과 결측 필터링 기준을 초반에 고정하는 것이 핵심임을 체득했습니다.</li>
+    </ul>
+  </section>
+
+  <section id="result">
+    <h2>결과</h2>
+    <div class="result-box">
+      <b>mIoU 0.876</b>
+      <span class="muted">Med-SAM-Adapter로 모델 파라미터의 약 2%만 튜닝해 달성했습니다. (13,718건 육안 검수 기반 데이터 정제)</span>
+    </div>
+
+    <h3 style="margin-top:32px">사용 기술</h3>
+    <div class="tags">
+      <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">Segment Anything</span>
+      <span class="tag">Med-SAM</span><span class="tag">Med-SAM-Adapter</span><span class="tag">OpenCV</span>
+      <span class="tag">Albumentations</span><span class="tag">scikit-learn</span>
+    </div>
+  </section>
+
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a> · 010-6667-5474</div>
+</footer>
+
+<script src="../assets/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사내 AI 플랫폼 | 이준영</title>
+<meta name="description" content="AI 코어 공통화, 문서 배치 적재 56% 단축, 멀티 클라우드 K8s LoRA 학습·어댑터 서빙 및 RAG TTFT 3초 최적화">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../index.html">이준영</a>
+    <div class="links">
+      <a href="#overview">개요</a>
+      <a href="#arch">아키텍처</a>
+      <a href="#role">담당</a>
+      <a href="#impl">주요 구현</a>
+      <a href="#retro">트러블슈팅</a>
+      <a href="#result">결과</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="테마 전환">◐</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+
+  <header class="p-hero">
+    <div class="meta">오케스트로AGI · 2025.09 – 진행 중</div>
+    <h1>사내 AI 플랫폼 학습·서빙·운영</h1>
+    <p class="tagline">자체 베이스 AI 플랫폼의 코어 공통화, 문서 적재 최적화, 멀티 클라우드 기반 LoRA 학습·어댑터 서빙 파이프라인을 설계·구현하고 운영합니다.</p>
+    <dl class="facts">
+      <div><dt>기간</dt><dd>2025.09 – 진행 중</dd></div>
+      <div><dt>GPU 인프라</dt><dd>H200×4 2노드 · L40S×4 2노드<br>Bare-metal · Naver · Kakao</dd></div>
+      <div><dt>적재 최적화</dt><dd>총 처리 56.0% 단축 (2.27배)<br>p95 6.91s → 2.67s</dd></div>
+      <div><dt>RAG 성능</dt><dd>평균 TTFT 3초<br>동시 사용자 15명 기준</dd></div>
+    </dl>
+  </header>
+
+  <section id="overview" class="prose">
+    <h2>개요</h2>
+    <p>LLM, Embedding, Reranker, VectorDB를 프로젝트마다 따로 구축·운영하지 않고, 자체 베이스 <strong>AI 공통 플랫폼</strong> 하나에서 학습·배포·운영하도록 설계한 프로젝트입니다. 공공·국방 분야 AI 공통 플랫폼 및 대민 서비스 등 다수의 실전 과제에 적용됐습니다.</p>
+    <p>과제별로 나뉘어 있던 AI 서버 저장소를 단일 코드베이스로 통합하고, 페이지 단위 임베딩 적재 병목을 배치 처리로 개선해 속도를 2.27배 높였습니다. 또한 멀티 클라우드 환경에서 고객 QA 데이터 기반 LoRA 추가 학습부터 공유 PVC 캐시 기반 vLLM 동적 어댑터 추론까지 End-to-End 파이프라인을 제품화했습니다.</p>
+  </section>
+
+  <section id="arch">
+    <h2>아키텍처</h2>
+    <figure class="arch">
+      <div class="arch-title">① 멀티 클라우드 LoRA 학습 · 어댑터 서빙 파이프라인</div>
+      <div class="stack">
+        <div class="flow">
+          <div class="node in"><b>Web · 학습 API</b><small>QA CSV · 파라미터 수신<br>Object Storage 등록</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node key"><b>K8s GPU Job (RBAC)</b><small>공유 PVC · Hydra 설정<br>공통 Trainer · LoRA 학습</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node"><b>평가 · 산출물 저장</b><small>Val Loss · ROUGE 평가<br>Object Storage 버전 저장</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node out"><b>공유 PVC 어댑터 캐시</b><small>파일 잠금 동시 제어<br>vLLM 동적 어댑터 추론</small></div>
+        </div>
+        <div class="flow">
+          <div class="node in"><b>Web 채팅 요청</b><small>어댑터 이름 지정</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node"><b>AI Server (Naver Cloud)</b><small>공통 코드베이스 · 정책 제어</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node key"><b>vLLM Runtime (Kakao Cloud)</b><small>Adapter Attach/Detach<br>파일시스템 Resolver</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node out"><b>맞춤형 응답 반환</b><small>고객 데이터 반영 추론</small></div>
+        </div>
+      </div>
+      <figcaption>Airflow·K8s Job 기반 LoRA 학습(HyperCLOVAX·Gemma3·GPT-OSS-20B)부터 공유 PVC 캐시 기반 vLLM 어댑터 서빙까지 멀티 클라우드 환경에서 연결했습니다.</figcaption>
+    </figure>
+
+    <figure class="arch">
+      <div class="arch-title">② RAG 응답 최적화 및 문서 배치 적재 흐름</div>
+      <div class="stack">
+        <div class="flow">
+          <div class="node in"><b>사용자 질문</b><small>가드레일 1회 선판단 제안</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node"><b>Query Rewriting</b></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node key"><b>Hybrid Search · Rerank</b><small>Top-K 축소 · 프롬프트 경량화</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node out"><b>LLM Generation</b><small>평균 TTFT 3초 (동시 15명)</small></div>
+        </div>
+        <div class="flow">
+          <div class="node in"><b>문서 파싱</b><small>다중 페이지 추출</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node key"><b>배치 임베딩 요청</b><small>페이지 묶음 호출<br>HTTP 대기 반복 제거</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node"><b>벡터 · 출처 매핑</b><small>Dense · Sparse 벡터<br>문서 ID · 페이지 번호 유지</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node out"><b>RDB · VectorDB 적재</b><small>처리 시간 56.0% 단축<br>(177.98s → 78.27s)</small></div>
+        </div>
+      </div>
+      <figcaption>검색·재정렬·프롬프트 최적화로 RAG 평균 TTFT 3초를 달성했고, 배치 임베딩으로 문서 100건(4,825p) 적재 속도를 2.27배 높였습니다.</figcaption>
+    </figure>
+
+    <figure class="arch">
+      <div class="arch-title">③ 학습 상태 이중 판정 및 인프라 구성</div>
+      <div class="flow">
+        <div class="group">
+          <span class="group-label">상태 이중 판정</span>
+          <div class="stack">
+            <div class="node in"><b>학습 상태 파일 · K8s Job/Pod</b><small>trainer · 사이드카 종료 구분</small></div>
+            <div class="node key"><b>최종 성공·실패 판정</b><small>양쪽 모두 완료 시에만 성공</small></div>
+          </div>
+        </div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="group">
+          <span class="group-label">GPU · 멀티 클라우드</span>
+          <div class="stack">
+            <div class="node ops"><b>H200×4 (2노드) · L40S×4 (2노드)</b><small>MIG · Time-Slicing 자원 분할</small></div>
+            <div class="node ops"><b>Bare-metal · Naver · Kakao</b><small>MySQL+Milvus / PostgreSQL+pgvector</small></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>학습 코드와 K8s 실행 상태를 교차 판정해 오판을 막고, 배포 설정만으로 RDB·VectorDB 조합을 전환할 수 있도록 추상화했습니다.</figcaption>
+    </figure>
+  </section>
+
+  <section id="role" class="prose">
+    <h2>담당 업무</h2>
+    <ul>
+      <li><b>AI 코어 공통화 및 서버 통합</b>: 프로젝트별 AI 서버 저장소 2개를 단일 코드베이스로 통합하고, DB·프롬프트·기능 정책을 배포 설정으로 분리했습니다.</li>
+      <li><b>문서 적재 및 RAG 성능 최적화</b>: 배치 임베딩으로 적재 성능을 2.27배 개선하고, 검색·재정렬·프롬프트 튜닝으로 RAG 평균 TTFT 3초를 달성했습니다.</li>
+      <li><b>K8s 기반 LLM 학습·서빙 파이프라인 개발</b>: RBAC·PVC 구성, LoRA 학습·평가 자동화, 어댑터 캐시 서빙 API, 신규 모델 확장 구조(공통 학습 베이스 클래스)까지 설계·구현했습니다.</li>
+      <li><b>GPU 및 멀티 클라우드 인프라 운영</b>: H200·L40S 클러스터(MIG·Time-Slicing)와 Bare-metal·Naver Cloud·Kakao Cloud 환경을 운영했습니다.</li>
+    </ul>
+  </section>
+
+  <section id="impl">
+    <h2>주요 구현</h2>
+    <ol class="steps">
+      <li><h4>프로젝트별 AI 서버 공통 코드베이스 통합</h4><p>과제별로 나뉘어 있던 AI 서버 저장소 2개를 1개로 통합했습니다. RDB·VectorDB 구현을 분리해 <code>MySQL+Milvus</code>와 <code>PostgreSQL+pgvector</code>를 설정으로 선택하고 기동 시 조합을 검증하며, 프로파일 설정과 환경변수로 프롬프트 동적 로딩·Router ON/OFF·API 정책을 제어하도록 설계했습니다.</p></li>
+      <li><h4>배치 임베딩 기반 문서 적재 파이프라인 최적화</h4><p>페이지마다 임베딩 API를 1건씩 호출하던 병목을 제거하기 위해 여러 페이지를 배치 단위로 묶어 요청하도록 변경했습니다. 반환된 Dense·Sparse 벡터를 문서 ID·페이지 번호·출처에 정확히 매핑해 저장하며, 동일 문서 100건(4,825페이지, 실패 0건) 기준 총 처리 시간을 177.98초에서 78.27초로 56.0% 단축(p95 6.914초 → 2.668초, 101페이지 이상 대용량 문서 62.6% 단축)했습니다.</p></li>
+      <li><h4>K8s GPU Job 기반 LoRA 학습·평가 자동화</h4><p>ServiceAccount RBAC 권한으로 요청별 K8s GPU Job을 생성하고 공유 PVC·Hydra 설정을 주입했습니다. 입력 prompt와 정답 completion을 분리해 답변 구간에만 학습 손실을 적용(긴 입력에서도 답변 신호 보존)하고, HyperCLOVAX·Gemma3·GPT-OSS-20B LoRA 학습, 검증 loss 기반 최적 체크포인트·조기 종료, ROUGE 평가까지 자동화했습니다.</p></li>
+      <li><h4>공유 PVC 어댑터 캐시와 vLLM 동적 서빙</h4><p>학습 완료된 어댑터를 Object Storage에서 공유 PVC 캐시로 내려받을 때 파일 잠금(File Lock)으로 동시 등록 충돌을 막고, 임시 경로에서 가중치·설정을 검증한 뒤 반영하도록 구현했습니다. AI Server(Naver Cloud)가 어댑터 이름을 지정해 vLLM(Kakao Cloud)의 파일시스템 resolver로 즉시 추론하는 구조를 완성했습니다.</p></li>
+      <li><h4>신규 모델 확장을 고려한 공통 Trainer 팩토리 설계</h4><p>데이터 수신·학습 실행·평가 수집·상태 기록·산출물 업로드 등 공통 흐름을 공통 학습 베이스 클래스에 모으고, 모델별 전처리·토크나이저·로딩·저장 방식을 분리해 Hydra 팩토리 설정만으로 신규 모델을 확장할 수 있게 만들었습니다.</p></li>
+    </ol>
+  </section>
+
+  <section id="retro" class="prose">
+    <h2>트러블슈팅 · 의사결정</h2>
+    <ul>
+      <li><b>RAG TTFT 3초 달성을 위한 병목 분석과 가드레일 통합 제안</b>: 동시 사용자 15명 환경에서 첫 토큰 응답 지연을 줄이기 위해 Search Top-K·Reranking 대상 수를 축소하고 프롬프트를 경량화했습니다. 추가로 질문과 검색된 페이지 청크에 대해 가드레일을 2회 처리하던 중복 구간을 분석해, 질문 단계에서 선판단하도록 통합을 제안해 불필요한 지연을 줄이는 방향을 도출했습니다.</li>
+      <li><b>trainer와 사이드카 종료 상태 분리 판정 및 통신 장애 대응</b>: K8s Job 상태만 보면 사이드카 종료 상태에 따라 학습 실패가 성공으로 오판되는 문제가 있었습니다. 학습 코드의 상태 파일과 K8s Job·컨테이너 상태를 이중 판정해 양쪽 모두 완료된 경우에만 성공으로 처리하고, Pod 로그 보관 및 Object Storage 지수 백오프 재시도를 추가해 현장 운영 안정성을 높였습니다.</li>
+    </ul>
+  </section>
+
+  <section id="result">
+    <h2>결과</h2>
+    <div class="result-box">
+      <b>문서 적재 시간 56.0% 단축 (2.27배) · RAG 평균 TTFT 3초 (동시 15명)</b>
+      <span class="muted">AI 서버 저장소 2개 → 1개 공통화, 동일 100건(4,825p) 적재 p95 6.914s → 2.668s, 고객 맞춤형 LoRA 학습·어댑터 추론 기능 현장 설치 반영</span>
+    </div>
+    <ul class="prose" style="margin-top:16px">
+      <li>적용: 공공·국방 분야 AI 공통 플랫폼 및 대민 서비스 현장 반영</li>
+    </ul>
+
+    <h3 style="margin-top:32px">사용 기술</h3>
+    <div class="tags">
+      <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">HuggingFace</span>
+      <span class="tag">vLLM</span><span class="tag">LoRA</span><span class="tag">FastAPI</span>
+      <span class="tag">Kubernetes</span><span class="tag">Airflow</span><span class="tag">Docker</span>
+      <span class="tag">Milvus</span><span class="tag">pgvector</span><span class="tag">MinIO</span><span class="tag">Hydra</span>
+    </div>
+  </section>
+
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a> · 010-6667-5474</div>
+</footer>
+
+<script src="../assets/theme.js"></script>
+</body>
+</html>

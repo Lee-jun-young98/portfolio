@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이준영 | AI Engineer</title>
+<meta name="description" content="LLM Agent · Computer Vision · AI Platform을 개발하고 운영하는 AI Engineer 이준영의 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">이준영</a>
+    <div class="links">
+      <a href="#about">소개</a>
+      <a href="#experience">경력</a>
+      <a href="#projects">프로젝트</a>
+      <a href="#skills">기술</a>
+      <a href="#blog">기술 블로그</a>
+      <a href="#education">학력·수상</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="테마 전환">◐</button>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+
+<!-- HERO -->
+<header class="hero">
+  <span class="eyebrow">AI Engineer · 경력 3년 4개월</span>
+  <h1>이준영</h1>
+  <p class="tagline">LLM Agent와 Computer Vision 모델을 만들고,<br>Kubernetes 위에서 학습·서빙까지 운영하는 AI Engineer입니다.</p>
+  <div class="btns">
+    <a class="btn primary" href="mailto:tfg0074@gmail.com">✉ tfg0074@gmail.com</a>
+    <a class="btn" href="tel:01066675474">☎ 010-6667-5474</a>
+    <a class="btn" href="https://github.com/Lee-jun-young98" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn" href="https://lee-jun-young98.github.io/" target="_blank" rel="noopener">기술 블로그</a>
+    <!-- <a class="btn" href="resume.pdf">이력서 PDF</a> -->
+  </div>
+  <div class="stats">
+    <div class="stat"><b>F1 0.90+</b><span>하수관로 대표 6종 중 5종</span></div>
+    <div class="stat"><b>KISA 통과</b><span>지능형 CCTV 본 시험</span></div>
+    <div class="stat"><b>TTFT 3초</b><span>RAG · 동시 사용자 15명 기준</span></div>
+  </div>
+</header>
+
+<!-- ABOUT -->
+<section id="about" class="about">
+  <h2>소개</h2>
+  <p>Computer Vision과 LLM 기반 AI 서비스를 개발해 왔습니다. 실시간 탐지 모델과 의료 영상 분석 모델을 개발했고, Kubernetes 기반 학습·서빙 플랫폼을 구축하고 운영했습니다.</p>
+  <p>지금은 오케스트로AGI에서 사내 AI 플랫폼의 서비스 시나리오와 개발 데이터를 정의하고, Planning·Dispatch·Retrieval·Verify로 이어지는 AI Agent 아키텍처를 설계·구현하고 있습니다.</p>
+  <p class="muted">시각 인지와 LLM 경험을 로봇 서비스로 넓히고 싶어서 Physical AI·VLA를 따로 공부하고 있습니다.</p>
+  <div class="core">
+    <div><h4>LLM Agent</h4><p>시나리오·검증 데이터 정의, 단계별 입출력과 도구/API 연동, LangGraph 기반 실행 흐름 설계</p></div>
+    <div><h4>Computer Vision</h4><p>객체 탐지, Segmentation, 이미지 임베딩, 3D 복원 PoC, 실시간 영상 처리와 서비스 연동</p></div>
+    <div><h4>AI Platform</h4><p>Kubernetes GPU serving, Airflow 기반 LoRA 학습·평가·배포 자동화, H200/L40S 클러스터 운영</p></div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <h2>경력 <small>총 3년 4개월</small></h2>
+  <div class="job">
+    <div><b>2024.09 – 재직 중</b></div>
+    <div>
+      <h3>오케스트로AGI</h3>
+      <div class="muted">AGI팀 · 연구원</div>
+      <p style="margin-top:6px">LLM Agent·AI 플랫폼·Computer Vision 서비스 개발</p>
+    </div>
+  </div>
+  <div class="job">
+    <div><b>2023.08 – 2024.08</b><div class="faint">1년 1개월</div></div>
+    <div>
+      <h3>(주)아크릴</h3>
+      <div class="muted">AI모델팀 · 연구원/팀원</div>
+      <p style="margin-top:6px">의료 영상 분석 모델 개발 및 데이터·성능 검증</p>
+    </div>
+  </div>
+  <p class="faint" style="margin-top:8px">회사별 프로젝트는 <a href="#projects">프로젝트</a> 섹션에서 볼 수 있습니다.</p>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <h2>프로젝트</h2>
+  <div class="company">
+    <div class="company-head"><h3>오케스트로AGI</h3><span class="faint">2024.09 – 재직 중 · AGI팀 연구원</span></div>
+    <div class="cards">
+    <!-- 1. Agent -->
+    <article class="card">
+      <div class="meta">진행 중</div>
+      <h3>LLM 기반 사내 AI Agent 고도화</h3>
+      <p class="muted">실운영 챗봇 로그·멀티턴 분석을 바탕으로 기존 서비스 에이전트에 의도 분석 분기와 DCAT 3.0 연계 검색을 통합하고 있습니다.</p>
+      <div class="metric wip">실운영 로그 분석 · 아키텍처 고도화 진행 중</div>
+      <a class="detail-link" href="projects/agent.html">AI Agent 상세 보기 →</a>
+      <div class="tags"><span class="tag">LangGraph</span><span class="tag">ReAct</span><span class="tag">DCAT 3.0</span><span class="tag">RAG</span><span class="tag">HITL</span></div>
+    </article>
+
+    <!-- 2. Platform -->
+    <article class="card">
+      <div class="meta">2025.09 – 진행 중</div>
+      <h3>사내 AI 플랫폼 학습·서빙·운영</h3>
+      <p class="muted">AI 서버 공통 코드베이스 통합, 배치 임베딩 적재 최적화, 멀티 클라우드 K8s LoRA 학습·vLLM 어댑터 서빙을 구축·운영합니다.</p>
+      <div class="metric">적재 56% 단축 (2.27배) · RAG TTFT 3초</div>
+      <a class="detail-link" href="projects/platform.html">AI Platform 상세 보기 →</a>
+      <div class="tags"><span class="tag">Kubernetes</span><span class="tag">vLLM</span><span class="tag">LoRA</span><span class="tag">Airflow</span><span class="tag">Milvus</span><span class="tag">pgvector</span></div>
+    </article>
+
+    <!-- 3. CCTV -->
+    <article class="card">
+      <div class="meta">2024.12 – 2025.09</div>
+      <h3>실시간 시각 인지 · 지능형 CCTV</h3>
+      <p class="muted">실시간 영상에서 침입·배회 이벤트를 탐지하는 시스템을 개발했습니다.</p>
+      <div class="metric">KISA 지능형 CCTV 본 시험 통과</div>
+      <a class="detail-link" href="projects/cctv.html">지능형 CCTV 상세 보기 →</a>
+      <div class="tags"><span class="tag">YOLO</span><span class="tag">OpenCV</span><span class="tag">FFmpeg</span><span class="tag">CVAT</span></div>
+    </article>
+
+    <!-- 4. Sewer -->
+    <article class="card">
+      <div class="meta">2024.09 – 2024.11 (이후 유지보수)</div>
+      <h3>하수관로 결함 탐지 실서비스</h3>
+      <p class="muted">관로 영상에서 결함을 탐지하고, 그 결과를 웹 서비스로 제공했습니다. 지자체 협업 프로젝트입니다.</p>
+      <div class="metric">대표 6종 중 5종 F1 0.90 이상</div>
+      <a class="detail-link" href="projects/sewer.html">하수관로 결함 탐지 상세 보기 →</a>
+      <div class="tags"><span class="tag">YOLOv10</span><span class="tag">FastAPI</span><span class="tag">Docker</span><span class="tag">FFmpeg</span></div>
+    </article>
+
+    <!-- 5. Multilingual QA -->
+    <article class="card">
+      <div class="meta">2025.02 – 2025.04</div>
+      <h3>다국어 QA 데이터 구축·검수 자동화</h3>
+      <p class="muted">가전 제품 매뉴얼로 7개 언어의 QA 데이터를 자동 생성하고, 중복 검수를 자동화했습니다.</p>
+      <div class="metric">유사도 비교 처리 시간 70% 이상 단축</div>
+      <a class="detail-link" href="projects/dqa.html">다국어 QA 자동화 상세 보기 →</a>
+      <div class="tags"><span class="tag">BGE-M3</span><span class="tag">ChatGPT API</span><span class="tag">NumPy</span><span class="tag">Prompt Engineering</span></div>
+    </article>
+    </div>
+    <div class="sub-title">그 외 프로젝트</div>
+    <div class="plist">
+    <div class="prow"><div><h4>시각 표현 기반 이미지 검색</h4><p>2025.04 – 2025.12 · 생성형 AI·DINOv2 이미지 임베딩, Milvus VectorDB 검색 연계</p></div><div class="res">임베딩·검색 파이프라인 구축</div></div>
+    <div class="prow"><div><h4>3D 복원 · 파트 분할 PoC</h4><p>2024.12 – 2025.01 · 단일·Multi-view 인형 이미지 입력 · TRELLIS 3D reconstruction, GLIP·SAM으로 머리·몸통·다리 파트 분할</p></div><div class="res">2D → 3D → 파트 분할 데모</div></div>
+  </div>
+  </div>
+  <div class="company">
+    <div class="company-head"><h3>(주)아크릴</h3><span class="faint">2023.08 – 2024.08 · AI모델팀 연구원</span></div>
+    <div class="cards">
+    <!-- 6. Medical: Prostate -->
+    <article class="card">
+      <div class="meta">2023.09 – 2024.02</div>
+      <h3>전립선증식증 진단보조 SW (닥터앤서 2.0)</h3>
+      <p class="muted">4종 초음파 기기 데이터 정제(13,718건 재매칭·육안 검수)와 Med-SAM-Adapter 경량 튜닝으로 전립선·T존 분할 모델을 개발했습니다.</p>
+      <div class="metric">파라미터 약 2% 튜닝 · mIoU 0.876</div>
+      <a class="detail-link" href="projects/prostate.html">전립선 진단보조 상세 보기 →</a>
+      <div class="tags"><span class="tag">SAM</span><span class="tag">Med-SAM-Adapter</span><span class="tag">Focal+Dice</span><span class="tag">Segmentation</span></div>
+    </article>
+
+    <!-- 7. Medical: Pressure Ulcer -->
+    <article class="card">
+      <div class="meta">2023.11 – 2024.08</div>
+      <h3>욕창 단계 분류 AI</h3>
+      <p class="muted">욕창 6단계 분류 모델을 CNN(BiT)·ViT 45종으로 비교 실험하고, 다중 평가셋 검증과 Grad-CAM 오분류 분석을 수행했습니다.</p>
+      <div class="metric">적용 프로젝트 식약처 임상시험 통과</div>
+      <a class="detail-link" href="projects/pressure-ulcer.html">욕창 단계 분류 상세 보기 →</a>
+      <div class="tags"><span class="tag">BiT</span><span class="tag">ViT</span><span class="tag">Focal Loss</span><span class="tag">Grad-CAM</span></div>
+    </article>
+    </div>
+  </div>
+  <div class="company">
+    <div class="company-head"><h3>개인 프로젝트</h3><span class="faint">2022 – 진행 중 · 개인 학습·탐색</span></div>
+    <div class="plist">
+    <div class="prow"><div><h4>Physical AI · VLA 학습</h4><p>진행 중 · LIBERO·BridgeData 전처리와 행동 표현 변환, SmolVLA 소규모 학습 실험을 진행한 초기 탐색 단계입니다. 실물 로봇 적용·제어 검증은 앞으로의 목표입니다.</p></div><div class="res"><a href="https://app.notion.com/p/VLS2A-Grounding-VLA-3dd8d6e1cee5815b98eddb126b4bed03" target="_blank" rel="noopener">학습 기록 (Notion) →</a></div></div>
+    <div class="prow"><div><h4>화재 탐지 로봇 · Jetson Edge Vision</h4><p>2022 · 화재·연기와 혼동 클래스(구름·안개·조명) 데이터 구성, YOLO 경량화, Jetson·카메라 연동 · 자율주행·소화 제어 검증은 수행 범위에 포함되지 않음</p></div><div class="res"><a href="https://github.com/Lee-jun-young98/Fire_detection" target="_blank" rel="noopener">GitHub →</a></div></div>
+  </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <h2>기술</h2>
+  <div class="skills">
+    <div class="skill"><h4>LLM · Agent</h4><div class="tags"><span class="tag">LangGraph</span><span class="tag">ReAct</span><span class="tag">RAG</span><span class="tag">vLLM</span><span class="tag">LoRA</span><span class="tag">HuggingFace</span><span class="tag">BGE-M3</span><span class="tag">Milvus</span></div></div>
+    <div class="skill"><h4>Computer Vision</h4><div class="tags"><span class="tag">PyTorch</span><span class="tag">YOLO</span><span class="tag">SAM</span><span class="tag">DINOv2</span><span class="tag">OpenCV</span><span class="tag">FFmpeg</span><span class="tag">Grad-CAM</span><span class="tag">Albumentations</span><span class="tag">CVAT</span></div></div>
+    <div class="skill"><h4>MLOps · Infra</h4><div class="tags"><span class="tag">Kubernetes</span><span class="tag">Docker</span><span class="tag">Airflow</span><span class="tag">MinIO</span><span class="tag">Harbor</span><span class="tag">MIG / Time-Slicing</span><span class="tag">Jetson</span></div></div>
+    <div class="skill"><h4>Backend · Language</h4><div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">NumPy</span><span class="tag">Pandas</span></div></div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog">
+  <h2>기술 블로그</h2>
+  <div class="panel" style="border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--bg-soft)">
+    <h3>Junyoung AI Lab</h3>
+    <p class="muted">공부한 내용과 학습 기록을 정리하는 블로그입니다.</p>
+    <div class="btns">
+      <a class="btn" href="https://lee-jun-young98.github.io/" target="_blank" rel="noopener">블로그 방문 →</a>
+      <a class="btn" href="https://app.notion.com/p/VLS2A-Grounding-VLA-3dd8d6e1cee5815b98eddb126b4bed03" target="_blank" rel="noopener">VLA 학습 기록 (Notion) →</a>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION & AWARDS -->
+<section id="education">
+  <h2>학력</h2>
+  <div class="rows">
+    <div class="row"><div><b>2026.08 –</b><div class="faint">재학 중</div></div><div><h3>중앙대학교 대학원 (석사)</h3><div class="muted">융합보안학과</div></div></div>
+    <div class="row"><div><b>2017.03 – 2023.02</b><div class="faint">졸업</div></div><div><h3>순천향대학교</h3><div class="muted">빅데이터공학과 · 학점 3.86/4.5 · 졸업작품: 실시간 화재 감지 시스템</div></div></div>
+  </div>
+
+  <h2 style="margin-top:48px">수상</h2>
+  <div class="rows">
+    <div class="row"><div><b>2022.11</b></div><div>순천향대학교 AI·SW 페스티벌 경진대회 <b>최우수상</b></div></div>
+    <div class="row"><div><b>2022.10</b></div><div>순천향대학교 캡스톤 경진대회 <b>동상</b></div></div>
+    <div class="row"><div><b>2022.01</b></div><div>자생식물 AI 해커톤 <b>입상</b> <span class="faint">· 제주테크노파크</span></div></div>
+    <div class="row"><div><b>2021.12</b></div><div>빅데이터공학과 학술제 <b>우수상</b></div></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a> · 010-6667-5474 · <a href="https://github.com/Lee-jun-young98">GitHub</a> · <a href="https://lee-jun-young98.github.io/">Blog</a></div>
+</footer>
+
+<script src="assets/theme.js"></script>
+</body>
+</html>

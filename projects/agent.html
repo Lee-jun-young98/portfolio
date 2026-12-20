@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사내 AI Agent 고도화 | 이준영</title>
+<meta name="description" content="실운영 챗봇 로그 분석 기반 시나리오 정의, 의도 분석 분기 및 DCAT 3.0 연계 2-Track Retrieval AI Agent 고도화">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../index.html">이준영</a>
+    <div class="links">
+      <a href="#overview">개요</a>
+      <a href="#arch">아키텍처</a>
+      <a href="#role">담당</a>
+      <a href="#impl">주요 구현</a>
+      <a href="#retro">설계 원칙</a>
+      <a href="#status">현재 상태</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="테마 전환">◐</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+
+  <header class="p-hero">
+    <div class="meta">오케스트로AGI · 진행 중</div>
+    <h1>LLM 기반 사내 AI Agent 고도화</h1>
+    <p class="tagline">공공기관 실운영 챗봇 로그 분석으로 한계를 정의하고, 기존 서비스 에이전트와 사내 AI 플랫폼을 통합해 의도 분석·DCAT 3.0 연계 검색 기반의 에이전트로 고도화하고 있습니다.</p>
+    <dl class="facts">
+      <div><dt>상태</dt><dd>설계 및 구현 진행 중</dd></div>
+      <div><dt>담당</dt><dd>로그 기반 시나리오 정의<br>아키텍처 설계 · 구현</dd></div>
+      <div><dt>핵심 기술</dt><dd>LangGraph · ReAct<br>DCAT 3.0 · RAG · HITL</dd></div>
+      <div><dt>실행 구조</dt><dd>Planning → Dispatch<br>→ Retrieval → Verify</dd></div>
+    </dl>
+  </header>
+
+  <section id="overview" class="prose">
+    <h2>개요</h2>
+    <p>자체 베이스 AI 플랫폼을 기반으로 공공기관(지자체) 챗봇을 운영하면서, 단일 RAG만으로는 <strong>복합 항목 질의(예산·과업량 동시 확인), 멀티턴 조건·연도 정정, 기관·담당 조직 오탐, 근거 누락</strong>을 처리하는 데 한계가 있음을 확인했습니다.</p>
+    <p>이를 해결하기 위해 실운영 전수 로그와 멀티턴 대화 흐름을 분석해 에이전트 시나리오와 검증 우선순위를 도출하고, 기존 서비스 에이전트에 본문 검색 엔진과 <strong>DCAT 3.0 메타데이터 카탈로그 조회</strong>를 통합하는 고도화 아키텍처를 설계·구현하고 있습니다.</p>
+  </section>
+
+  <section id="arch">
+    <h2>아키텍처</h2>
+    <figure class="arch">
+      <div class="arch-title">① 의도 분석 기반 Agent 실행 흐름 (LangGraph · ReAct)</div>
+      <div class="flow">
+        <div class="node in"><b>사용자 요청 · 권한</b><small>의도 분석 · 선택 문서<br>열람 권한 확인</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>Planning</b><small>요청 분해 · 검색 계획<br>조건·연도 문맥 유지</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>Dispatch</b><small>도구·API 분기 실행<br>HITL 승인 · 호출 한도</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>Retrieval</b><small>DCAT 3.0 · 본문 검색<br>코드 RAG · 저장소 도구</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node out"><b>Verify</b><small>원문 근거 교차 검증<br>부족 항목 보완·안내</small></div>
+      </div>
+      <figcaption>사용자 의도와 멀티턴 문맥을 분석해 Planning → Dispatch → Retrieval → Verify 단계로 분기 실행하며, 세션 상태·HITL·반복 호출 한도로 안전하게 제어합니다.</figcaption>
+    </figure>
+
+    <figure class="arch">
+      <div class="arch-title">② DCAT 3.0 연계 2-Track Retrieval 설계</div>
+      <div class="stack">
+        <div class="flow">
+          <div class="node in"><b>경로 1 · 초기 탐색</b><small>사업명·업무 주제·조직 등<br>문서 단서가 명확한 질의</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node key"><b>DCAT 3.0 카탈로그 조회</b><small>후보 문서 ID 탐색</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node"><b>본문 검색 엔진</b><small>후보 문서 본문 근거 추출</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node out"><b>출처 기반 답변</b><small>원문 수치·조항 확인</small></div>
+        </div>
+        <div class="flow">
+          <div class="node in"><b>경로 2 · 근거 보완</b><small>1차 본문 검색 결과에서<br>필수 항목 근거가 누락된 경우</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node key"><b>Verify · 보완 계획</b><small>누락 항목(예산·조항 등) 식별</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node"><b>DCAT 3.0 추가 탐색</b><small>분류·메타데이터 기반<br>보완 후보 문서 재탐색</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node out"><b>보완 답변 · 한계 안내</b><small>확인된 출처만 응답<br>미확인 항목 분리 안내</small></div>
+        </div>
+      </div>
+      <figcaption>두 경로 모두 사용자의 선택 문서 범위와 열람 권한을 일관 적용하며, 메타데이터만으로 결론을 내리지 않고 반드시 본문 원문에서 근거를 검증합니다.</figcaption>
+    </figure>
+  </section>
+
+  <section id="role" class="prose">
+    <h2>담당 업무</h2>
+    <ul>
+      <li><b>실운영 로그 분석 및 시나리오 정의</b>: 공공기관 챗봇의 대규모 요청 로그와 멀티턴 대화 흐름을 분석해 사용자 목적 유형과 에이전트 검증 우선순위를 정의했습니다.</li>
+      <li><b>기존 서비스 에이전트 통합 아키텍처 설계</b>: 기존 서비스 에이전트에 본문 검색 엔진과 사용자 의도 분석 기반 분기 구조를 통합 설계했습니다.</li>
+      <li><b>DCAT 3.0 기반 검색 보완 및 LangGraph 구현</b>: 메타데이터 카탈로그 연계 2-Track Retrieval 방안과 LangGraph·ReAct 기반 실행·제어 흐름을 구현하고 있습니다.</li>
+    </ul>
+  </section>
+
+  <section id="impl">
+    <h2>주요 구현</h2>
+    <ol class="steps">
+      <li><h4>실운영 로그·멀티턴 분석 기반 핵심 시나리오 도출</h4><p>실제 서비스에 축적된 대규모 사용자 요청을 정보 답변·업무 수행·자료 탐색·목적 확인으로 분류하고, 멀티턴 대화의 조건 갱신·연도 정정·결과물 수정 패턴을 분석해 검증해야 할 핵심 능력(조건별 규정 적용, 복합 항목 응답, 문서 간 관계 연결, 답변 한계 구분, 보완 검색)의 우선순위를 도출했습니다.</p></li>
+      <li><h4>기존 서비스 에이전트 통합 및 사용자 의도 분석 분기</h4><p>별도 데모가 아닌 기존 서비스 에이전트에 사내 AI 플랫폼의 검색 기능을 통합하는 구조를 설계·구현하고 있습니다. 사용자 요청의 의도를 분석해 Planning·Dispatch·Retrieval·Verify 각 단계의 입출력과 도구/API 호출 흐름을 연결합니다.</p></li>
+      <li><h4>DCAT 3.0 메타데이터 연계 2-Track Retrieval 설계</h4><p>본문 검색만으로는 타 기관 문서 오탐이나 근거 누락이 발생하는 문제를 해결하기 위해, 문서 단서 기반 초기 탐색과 근거 부족 시 보완 탐색을 지원하는 DCAT 3.0 조회 도구 연계 구조를 설계했습니다.</p></li>
+      <li><h4>LangGraph · ReAct 기반 실행 흐름 및 도구 연동</h4><p>LangGraph와 ReAct 패턴으로 단계별 실행 그래프를 구현하고, 코드 RAG와 저장소 도구 호출 등 도메인별 도구를 연동했습니다.</p></li>
+      <li><h4>사용자 승인(HITL)과 제어 안전장치</h4><p>민감한 실행 단계에 사용자 승인(HITL) 분기를 두고, 세션 상태 관리와 도구 반복 호출 한도를 적용해 무한 루프나 의도치 않은 도구 실행을 방지했습니다.</p></li>
+    </ol>
+  </section>
+
+  <section id="retro" class="prose">
+    <h2>설계 원칙 · 의사결정</h2>
+    <ul>
+      <li><b>메타데이터 하드 필터 배제 및 원문 교차 검증</b>: 공공 행정 문서는 메타데이터 공란이나 오분류가 빈번해, 메타데이터를 하드 필터로 쓰면 오히려 정답 문서가 탈락할 수 있습니다. 메타데이터는 후보 확장·보조 수단으로만 활용하고, 최종 수치·조항·지급 조건은 반드시 본문 원문에서 검증하도록 원칙을 세웠습니다.</li>
+      <li><b>근거 없는 추측 대신 "한계 구분 안내"</b>: 실운영 로그에서 출처에 없는 수치를 생성하거나 조건 변경(예: 사업연도 정정)을 놓치는 오류를 확인했습니다. Verify 단계에서 근거가 확보된 항목과 부족한 항목을 분리해 안내하도록 설계해 신뢰도를 높이고 있습니다.</li>
+    </ul>
+  </section>
+
+  <section id="status">
+    <h2>현재 상태</h2>
+    <div class="result-box">
+      <b>설계 및 구현 진행 중</b>
+      <span class="muted">실운영 로그 분석·시나리오 정의 및 DCAT 3.0 연계 설계를 완료했으며, 기존 서비스 에이전트 통합과 비교 검증을 진행하고 있습니다.</span>
+    </div>
+
+    <h3 style="margin-top:32px">사용 기술</h3>
+    <div class="tags">
+      <span class="tag">LangGraph</span><span class="tag">ReAct</span><span class="tag">RAG</span>
+      <span class="tag">DCAT 3.0</span><span class="tag">HITL</span><span class="tag">Tool Calling</span>
+      <span class="tag">Intent Analysis</span>
+    </div>
+  </section>
+
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a> · 010-6667-5474</div>
+</footer>
+
+<script src="../assets/theme.js"></script>
+</body>
+</html>

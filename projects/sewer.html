@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하수관로 결함 탐지 실서비스 | 이준영</title>
+<meta name="description" content="관로 영상의 결함 탐지 결과를 웹 서비스로 제공한 하수관로 결함 탐지 프로젝트">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../index.html">이준영</a>
+    <div class="links">
+      <a href="#overview">개요</a>
+      <a href="#arch">아키텍처</a>
+      <a href="#role">담당</a>
+      <a href="#pipeline">주요 구현</a>
+      <a href="#retro">트러블슈팅</a>
+      <a href="#result">결과</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="테마 전환">◐</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+
+  <header class="p-hero">
+    <div class="meta">오케스트로AGI · 2024.09 – 2024.11 (이후 유지보수)</div>
+    <h1>하수관로 결함 탐지 실서비스</h1>
+    <p class="tagline">관로 영상에서 결함을 탐지하고, 그 결과를 웹 서비스로 제공합니다.</p>
+    <dl class="facts">
+      <div><dt>기간</dt><dd>2024.09 – 2024.11<br>이후 유지보수</dd></div>
+      <div><dt>담당</dt><dd>데이터 정제·모델·후처리 개발, API 연동·배포</dd></div>
+      <div><dt>핵심 기술</dt><dd>YOLOv10 · FastAPI · Docker</dd></div>
+      <div><dt>핵심 성과</dt><dd>대표 6종 중 5종<br>F1 Score 0.90 이상</dd></div>
+    </dl>
+  </header>
+
+  <section id="overview" class="prose">
+    <h2>개요</h2>
+    <p>관로 영상의 결함 탐지 결과를 웹 서비스로 제공하는 지자체 협업 프로젝트입니다. 데이터 품질 관리부터 모델·후처리 개발, 사용자 배포와 유지보수까지 담당했습니다.</p>
+  </section>
+
+  <section id="arch">
+    <h2>아키텍처</h2>
+    <figure class="arch">
+      <div class="arch-title">탐지 · 정보 추출 파이프라인</div>
+      <div class="stack">
+        <div class="flow">
+          <div class="node in"><b>관로 영상</b><small>결함·관로 정보 입력</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="stack">
+            <div class="flow">
+              <div class="node key"><b>YOLO 결함 탐지</b></div>
+              <span class="arr" aria-hidden="true"></span>
+              <div class="node"><b>결함 정의 기반 후처리</b></div>
+            </div>
+            <div class="flow">
+              <div class="node key"><b>EasyOCR</b><small>관로·거리 정보 추출</small></div>
+              <span class="arr" aria-hidden="true"></span>
+              <div class="node"><b>거리 후처리</b><small>단조 증가 특성 반영</small></div>
+            </div>
+          </div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="stack">
+            <div class="node"><b>결함 정보</b><small>결함 종류·신뢰도·탐지 영역·ID</small></div>
+            <div class="node"><b>관로 정보</b><small>현재 시간·관로 번호·시작·종료 지점·이동 거리</small></div>
+          </div>
+        </div>
+        <div class="flow">
+          <div class="node in"><b>추출 정보</b><small>위 두 경로의 결함·관로 정보</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node key"><b>API</b><small>JSON · FastAPI·Docker</small></div>
+          <span class="arr" aria-hidden="true"></span>
+          <div class="node out"><b>시각화 웹 서비스</b><small>사용자에게 탐지 결과 제공</small></div>
+        </div>
+      </div>
+      <figcaption>영상에서 결함과 관로 정보를 추출하고, 추출 정보를 JSON 형식으로 웹 서비스에 전달합니다.</figcaption>
+    </figure>
+    <figure class="arch">
+      <div class="arch-title">성능 개선 과정</div>
+      <div class="flow">
+        <div class="node in"><b>AI Hub 데이터 추가</b><small>결함별 데이터 비율 차이 보완</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node"><b>데이터 정제</b><small>품질·중복 이슈 대응</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>결함 정의 기반 후처리</b><small>인접한 동일 결함 통합<br>특정 결함 구분용 후처리 모델</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node out"><b>대표 6종 결함</b><small>6종 중 5종 F1 0.90 이상</small></div>
+      </div>
+      <p class="note">품질 이슈: 화질 열화, 결함 영역·종류의 라벨 오류와 일관성 부족. 중복 이슈: 어노테이션된 원본, 짧은 프레임 간격의 동일 결함, 결함 영역이 같은 이미지의 반복.</p>
+      <figcaption>데이터 보완·정제와 결함 정의에 맞춘 후처리를 적용했습니다.</figcaption>
+    </figure>
+  </section>
+
+  <section id="role" class="prose">
+    <h2>담당 업무</h2>
+    <ul>
+      <li><b>데이터 품질 관리·정제</b>: 결함 탐지에 사용하는 데이터의 품질을 관리하고 정제했습니다.</li>
+      <li><b>모델·후처리 개발</b>: YOLOv10 기반 탐지 모델과 후처리를 개발했습니다.</li>
+      <li><b>API 연동·배포</b>: 탐지 결과를 웹 서비스와 연동하고 실제 사용자에게 배포했습니다.</li>
+      <li><b>사용자 피드백 대응</b>: 배포 이후 사용자 피드백에 대응하며 1년간 유지보수했습니다.</li>
+    </ul>
+  </section>
+
+  <section id="pipeline">
+    <h2>주요 구현</h2>
+    <ol class="steps">
+      <li><h4>결함 탐지·후처리</h4><p>YOLOv10 기반 결함 탐지와 후처리를 구현했습니다.</p></li>
+      <li><h4>영상 변환</h4><p>H.264 형식으로 영상을 변환했습니다.</p></li>
+      <li><h4>웹 서비스 연동</h4><p>FastAPI·Docker 기반으로 탐지 결과를 웹 서비스와 연동했습니다.</p></li>
+      <li><h4>관로 정보 추출 (OCR)</h4><p>EasyOCR로 영상 속 관로 정보와 이동 거리를 읽고, 거리가 단조 증가한다는 특성을 반영한 후처리로 인식 오류를 보정했습니다. 추출한 정보는 JSON으로 시각화 서비스에 전달합니다.</p></li>
+    </ol>
+  </section>
+
+  <section id="retro" class="prose">
+    <h2>트러블슈팅 · 회고</h2>
+    <ul>
+      <li><b>현장 영상의 데이터 품질·중복 이슈 대응</b>: 관로 영상은 화질 열화와 라벨 일관성 부족, 짧은 프레임 간격의 동일 결함 중복이 잦았습니다. AI Hub 데이터로 결함별 비율 차이를 보완하고, 품질·중복 이슈를 정제한 뒤 인접 동일 결함 통합과 특정 결함 구분용 후처리 모델을 결합해 대표 6종 중 5종 F1 0.90 이상을 달성했습니다.</li>
+      <li><b>OCR 거리 인식 오류 보정 및 1년 유지보수</b>: 관로 영상 내 이동 거리 숫자가 화질 저하로 오인식되는 문제를 해결하기 위해, 이동 거리가 단조 증가한다는 도메인 특성을 반영한 후처리를 적용했습니다. 실사용자 배포 후 1년간 현장 피드백을 반영하며 운영 관점의 안정성을 다졌습니다.</li>
+    </ul>
+  </section>
+
+  <section id="result">
+    <h2>결과</h2>
+    <div class="result-box">
+      <b>대표 6종 중 5종 F1 Score 0.90 이상 (전체 범위 0.83~1.00)</b>
+      <span class="muted">지자체 협업 프로젝트에서 실제 사용자에게 배포하고 1년간 유지보수했습니다.</span>
+    </div>
+
+    <h3 style="margin-top:32px">사용 기술</h3>
+    <div class="tags">
+      <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">YOLOv10</span>
+      <span class="tag">FastAPI</span><span class="tag">Docker</span><span class="tag">OpenCV</span><span class="tag">FFmpeg</span>
+    </div>
+  </section>
+
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a> · 010-6667-5474</div>
+</footer>
+
+<script src="../assets/theme.js"></script>
+</body>
+</html>
