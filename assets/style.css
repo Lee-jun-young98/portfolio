@@ -52,6 +52,15 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.25;margin:0 0 12px;letter-spacin
 .stat{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:18px}
 .stat b{display:block;font-size:24px;letter-spacing:-.01em}
 .stat span{font-size:13px;color:var(--muted)}
+.focus{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
+.focus a{display:flex;flex-direction:column;gap:6px;background:var(--bg-soft);border:1px solid var(--line);
+  border-radius:14px;padding:18px;color:var(--text);transition:border-color .15s}
+.focus a:hover{text-decoration:none;border-color:var(--accent)}
+.focus-k{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.focus b{font-size:17px;line-height:1.4;letter-spacing:-.01em}
+.focus small{font-size:13px;color:var(--muted);line-height:1.5}
+.focus em{font-style:normal;font-size:13px;font-weight:600;color:var(--accent);margin-top:auto;padding-top:6px}
+@media (max-width:760px){.focus{grid-template-columns:1fr}}
 
 /* sections */
 section{padding:56px 0;border-top:1px solid var(--line)}
