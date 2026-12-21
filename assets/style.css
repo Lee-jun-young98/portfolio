@@ -52,6 +52,11 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.25;margin:0 0 12px;letter-spacin
 .stat{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:18px}
 .stat b{display:block;font-size:24px;letter-spacing:-.01em}
 .stat span{font-size:13px;color:var(--muted)}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:32px}
+.hero-top .tagline{margin-bottom:28px}
+.profile{flex:none;width:150px;height:auto;aspect-ratio:354/472;object-fit:cover;
+  border-radius:16px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+@media (max-width:760px){.hero-top{flex-direction:column-reverse;align-items:flex-start;gap:20px}.profile{width:112px}}
 .focus{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
 .focus a{display:flex;flex-direction:column;gap:6px;background:var(--bg-soft);border:1px solid var(--line);
   border-radius:14px;padding:18px;color:var(--text);transition:border-color .15s}
