@@ -45,9 +45,9 @@
     <!-- <a class="btn" href="resume.pdf">이력서 PDF</a> -->
   </div>
   <div class="focus">
-    <a href="projects/agent.html"><span class="focus-k">LLM Agent</span><b>실운영 로그로 AI Agent를 고도화합니다</b><small>시나리오·검증 데이터 정의, LangGraph 기반 실행 흐름 설계</small><em>AI Agent 보기 →</em></a>
-    <a href="projects/platform.html"><span class="focus-k">AI Platform</span><b>학습부터 서빙까지 직접 운영합니다</b><small>Kubernetes 기반 LoRA 학습·평가·배포 자동화와 GPU serving</small><em>AI Platform 보기 →</em></a>
-    <a href="#projects"><span class="focus-k">Computer Vision</span><b>모델을 실제 서비스로 연결합니다</b><small>객체 탐지·Segmentation·이미지 임베딩, 실시간 영상 처리와 서비스 연동</small><em>비전 프로젝트 보기 →</em></a>
+    <a href="projects/agent.html"><span class="focus-k">LLM Agent</span><b>실운영 로그로 AI Agent를 고도화합니다</b><small>55,194건 로그 분석 · DCAT 3.0 · Canvas 문서 작성 · pytest 376건</small><em>AI Agent 보기 →</em></a>
+    <a href="projects/platform.html"><span class="focus-k">AI Platform</span><b>학습부터 서빙까지 직접 운영합니다</b><small>배치 적재 56% 단축 · 동시 60명 0% 오류 · K8s LoRA·vLLM 서빙</small><em>AI Platform 보기 →</em></a>
+    <a href="projects/vision-search.html"><span class="focus-k">Computer Vision</span><b>모델을 실제 서비스로 연결합니다</b><small>DINOv2/v3 검색 · YOLO 실시간 인지 · 의료영상 분할/분류</small><em>비전 프로젝트 보기 →</em></a>
   </div>
 </header>
 
@@ -89,22 +89,22 @@
     <div class="cards">
     <!-- 1. Agent -->
     <article class="card">
-      <div class="meta">진행 중</div>
+      <div class="meta">진행 중 (PoC 시연 · 376건 회귀 검증)</div>
       <h3>LLM 기반 사내 AI Agent 고도화</h3>
-      <p class="muted">실운영 챗봇 로그·멀티턴 분석을 바탕으로 기존 서비스 에이전트에 의도 분석 분기와 DCAT 3.0 연계 검색을 통합하고 있습니다.</p>
-      <div class="metric wip">실운영 로그 분석 · 아키텍처 고도화 진행 중</div>
+      <p class="muted">실운영 로그 55,194건 분석을 바탕으로 DCAT 3.0+본문 병렬 검색, Canvas 행정 문서 작성(HWPX/DOCX), Langfuse v4 트레이싱을 주도 구현했습니다.</p>
+      <div class="metric">45+ 커밋 주도 · pytest 376 passed</div>
       <a class="detail-link" href="projects/agent.html">AI Agent 상세 보기 →</a>
-      <div class="tags"><span class="tag">LangGraph</span><span class="tag">ReAct</span><span class="tag">DCAT 3.0</span><span class="tag">RAG</span><span class="tag">HITL</span></div>
+      <div class="tags"><span class="tag">LangGraph</span><span class="tag">DCAT 3.0</span><span class="tag">Canvas</span><span class="tag">Langfuse</span><span class="tag">Pytest</span></div>
     </article>
 
     <!-- 2. Platform -->
     <article class="card">
       <div class="meta">2025.09 – 진행 중</div>
       <h3>사내 AI 플랫폼 학습·서빙·운영</h3>
-      <p class="muted">AI 서버 공통 코드베이스 통합, 배치 임베딩 적재 최적화, 멀티 클라우드 K8s LoRA 학습·vLLM 어댑터 서빙을 구축·운영합니다.</p>
-      <div class="metric">적재 56% 단축 (2.27배) · RAG TTFT 3초</div>
+      <p class="muted">AI 서버 공통화, 배치 임베딩 적재 최적화, Harrier+PIXIE-SPLADE 교체, 동시 60명 부하테스트 검증 및 K8s LoRA·vLLM 서빙을 구축·운영합니다.</p>
+      <div class="metric">적재 56% 단축 · 동시 60명 0% 오류 (골든셋 92.33%)</div>
       <a class="detail-link" href="projects/platform.html">AI Platform 상세 보기 →</a>
-      <div class="tags"><span class="tag">Kubernetes</span><span class="tag">vLLM</span><span class="tag">LoRA</span><span class="tag">Milvus</span><span class="tag">pgvector</span></div>
+      <div class="tags"><span class="tag">Kubernetes</span><span class="tag">vLLM</span><span class="tag">LoRA</span><span class="tag">Harrier</span><span class="tag">Istio</span></div>
     </article>
 
     <!-- 3. CCTV -->
@@ -127,7 +127,17 @@
       <div class="tags"><span class="tag">YOLOv10</span><span class="tag">FastAPI</span><span class="tag">Docker</span><span class="tag">FFmpeg</span></div>
     </article>
 
-    <!-- 5. Multilingual QA -->
+    <!-- 5. Vision Search & 3D PoC -->
+    <article class="card">
+      <div class="meta">2024.12 – 2025.12</div>
+      <h3>시각 표현 기반 이미지 검색 · 3D 복원 PoC</h3>
+      <p class="muted">DINOv2/v3 Metric Learning 파이프라인을 100% 단독 구현하고 Milvus 연동·12,000개 부위 스키마 표준화 및 3D 복원 선행연구(PoC)를 수행했습니다.</p>
+      <div class="metric">SOP 공개 벤치마크 Recall@5 97.51%</div>
+      <a class="detail-link" href="projects/vision-search.html">이미지 검색·3D PoC 상세 보기 →</a>
+      <div class="tags"><span class="tag">DINOv2/v3</span><span class="tag">Milvus</span><span class="tag">Hydra</span><span class="tag">MLflow</span><span class="tag">3D PoC</span></div>
+    </article>
+
+    <!-- 6. Multilingual QA -->
     <article class="card">
       <div class="meta">2025.02 – 2025.04</div>
       <h3>다국어 QA 데이터 구축·검수 자동화</h3>
@@ -137,11 +147,6 @@
       <div class="tags"><span class="tag">BGE-M3</span><span class="tag">ChatGPT API</span><span class="tag">NumPy</span><span class="tag">Prompt Engineering</span></div>
     </article>
     </div>
-    <div class="sub-title">그 외 프로젝트</div>
-    <div class="plist">
-    <div class="prow"><div><h4>시각 표현 기반 이미지 검색</h4><p>2025.04 – 2025.12 · 생성형 AI·DINOv2 이미지 임베딩, Milvus VectorDB 검색 연계</p></div><div class="res">임베딩·검색 파이프라인 구축</div></div>
-    <div class="prow"><div><h4>3D 복원 · 파트 분할 PoC</h4><p>2024.12 – 2025.01 · 단일·Multi-view 인형 이미지 입력 · TRELLIS 3D reconstruction, GLIP·SAM으로 머리·몸통·다리 파트 분할</p></div><div class="res">2D → 3D → 파트 분할 데모</div></div>
-  </div>
   </div>
   <div class="company">
     <div class="company-head"><h3>(주)아크릴</h3><span class="faint">2023.08 – 2024.08 · AI모델팀 연구원</span></div>
@@ -187,10 +192,10 @@
 <section id="skills">
   <h2>기술</h2>
   <div class="skills">
-    <div class="skill"><h4>LLM · Agent</h4><div class="tags"><span class="tag">LangGraph</span><span class="tag">ReAct</span><span class="tag">RAG</span><span class="tag">vLLM</span><span class="tag">LoRA</span><span class="tag">HuggingFace</span><span class="tag">BGE-M3</span><span class="tag">Milvus</span></div></div>
-    <div class="skill"><h4>Computer Vision</h4><div class="tags"><span class="tag">PyTorch</span><span class="tag">YOLO</span><span class="tag">SAM</span><span class="tag">DINOv2</span><span class="tag">OpenCV</span><span class="tag">FFmpeg</span><span class="tag">Grad-CAM</span><span class="tag">Albumentations</span><span class="tag">CVAT</span></div></div>
-    <div class="skill"><h4>MLOps · Infra</h4><div class="tags"><span class="tag">Kubernetes</span><span class="tag">Docker</span><span class="tag">MinIO</span><span class="tag">Harbor</span><span class="tag">MIG / Time-Slicing</span><span class="tag">Jetson</span></div></div>
-    <div class="skill"><h4>Backend · Language</h4><div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">NumPy</span><span class="tag">Pandas</span></div></div>
+    <div class="skill"><h4>LLM · Agent</h4><div class="tags"><span class="tag">LangGraph</span><span class="tag">ReAct</span><span class="tag">RAG</span><span class="tag">vLLM</span><span class="tag">LoRA</span><span class="tag">HuggingFace</span><span class="tag">Harrier</span><span class="tag">PIXIE-SPLADE</span><span class="tag">BGE-M3</span><span class="tag">DCAT 3.0</span><span class="tag">Langfuse</span></div></div>
+    <div class="skill"><h4>Computer Vision</h4><div class="tags"><span class="tag">PyTorch</span><span class="tag">YOLO</span><span class="tag">SAM</span><span class="tag">DINOv2/v3</span><span class="tag">OpenCV</span><span class="tag">FFmpeg</span><span class="tag">Grad-CAM</span><span class="tag">Albumentations</span><span class="tag">CVAT</span></div></div>
+    <div class="skill"><h4>MLOps · Infra</h4><div class="tags"><span class="tag">Kubernetes</span><span class="tag">Istio</span><span class="tag">Docker</span><span class="tag">MinIO</span><span class="tag">Harbor</span><span class="tag">Hydra</span><span class="tag">MLflow</span><span class="tag">Pytest</span><span class="tag">MIG / Time-Slicing</span><span class="tag">Jetson</span></div></div>
+    <div class="skill"><h4>Backend · Data</h4><div class="tags"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Milvus</span><span class="tag">pgvector</span><span class="tag">NumPy</span><span class="tag">Pandas</span></div></div>
   </div>
 </section>
 
@@ -215,7 +220,7 @@
 <section id="education">
   <h2>학력</h2>
   <div class="rows">
-    <div class="row"><div><b>2026.08 –</b><div class="faint">재학 중</div></div><div><h3>중앙대학교 대학원 (석사)</h3><div class="muted">융합보안학과</div></div></div>
+    <div class="row"><div><b>2026.08 –</b><div class="faint">재학 중</div></div><div><h3>중앙대학교 융합보안대학원 (석사)</h3><div class="muted">융합보안학과 · VLA(Vision-Language-Action) 연구</div></div></div>
     <div class="row"><div><b>2017.03 – 2023.02</b><div class="faint">졸업</div></div><div><h3>순천향대학교</h3><div class="muted">빅데이터공학과 · 학점 3.86/4.5 · 졸업작품: 실시간 화재 감지 시스템</div></div></div>
   </div>
 

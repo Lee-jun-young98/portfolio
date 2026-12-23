@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시각 표현 기반 이미지 검색 · 3D 복원 PoC | 이준영</title>
+<meta name="description" content="DINOv2/v3 Metric Learning 단독 구현(SOP 공개 벤치마크 Recall@5 97.51%), Milvus VectorDB 채택, 12,000개 부위 스키마 표준화 및 3D 복원·파트 분할 선행연구/PoC">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="../assets/style.css?v=20261221">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../index.html">이준영</a>
+    <div class="links">
+      <a href="#overview">개요</a>
+      <a href="#arch">아키텍처</a>
+      <a href="#impl">주요 구현</a>
+      <a href="#poc">3D 선행연구/PoC</a>
+      <a href="#result">결과</a>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="테마 전환">◐</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+
+  <header class="p-hero">
+    <div class="meta">오케스트로AGI · 2024.12 – 2025.12</div>
+    <h1>시각 표현 기반 이미지 검색 · 3D 복원 PoC</h1>
+    <p class="tagline">DINOv2/v3 기반 Metric Learning 이미지 검색 파이프라인을 100% 단독 구현하고, VectorDB 비교 선정·대규모 부위 명칭 표준화 및 3D 복원·파트 분할 선행연구(PoC)를 수행했습니다.</p>
+    <dl class="facts">
+      <div><dt>기여도</dt><dd>이미지 검색 파이프라인<br>100% 단독 구현</dd></div>
+      <div><dt>공개 벤치마크</dt><dd>SOP (45,047장 샘플)<br>Recall@5 97.51% (ViT-B)</dd></div>
+      <div><dt>VectorDB 선정</dt><dd>pgvector · FAISS · Milvus 비교<br>Milvus 채택 (1024-dim)</dd></div>
+      <div><dt>데이터 표준화</dt><dd>비표준 12,000개 부위 명칭<br>계층 스키마 · CVAT 1.1</dd></div>
+    </dl>
+  </header>
+
+  <section id="overview" class="prose">
+    <h2>개요</h2>
+    <p>수만 장 규모의 이미지 데이터에서 시각적으로 유사한 객체를 정확하고 빠르게 검색하기 위해 <strong>DINOv2(ViT-B/L) · DINOv3</strong> 백본 기반의 Metric Learning 파이프라인을 처음부터 끝까지 단독으로 설계·구현했습니다. 학습 설정과 실험 추적은 <code>Hydra + MLflow</code>로 표준화해 재현성을 확보했습니다.</p>
+    <p>별도로 선행연구(R&amp;D/PoC) 단계에서 단일·멀티뷰 이미지로부터 3D 메시를 복원하고 부위별 파트를 분할하는 파이프라인(<code>TRELLIS</code>, <code>TripoSR</code>, <code>PartDistill</code>, <code>GLIP · SAM</code>)의 현장 적용 가능성과 기술적 한계를 검증했습니다.</p>
+  </section>
+
+  <section id="arch">
+    <h2>아키텍처</h2>
+    <figure class="arch">
+      <div class="arch-title">① DINOv2/v3 Metric Learning · Milvus 이미지 검색 파이프라인</div>
+      <div class="flow">
+        <div class="node in"><b>이미지 데이터 · 표준화</b><small>12,000개 부위 계층 스키마<br>CVAT 1.1 라벨링 정합</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>DINOv2 / DINOv3</b><small>Linear Projection (1024-dim)<br>NTXentLoss · MultiSimilarityMiner</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node key"><b>Milvus VectorDB</b><small>1024-dim Cosine 인덱스<br>메타데이터 필터링 결합</small></div>
+        <span class="arr" aria-hidden="true"></span>
+        <div class="node out"><b>유사 이미지 Top-K 검색</b><small>SOP 공개 벤치마크<br>Recall@5 97.51%</small></div>
+      </div>
+      <figcaption>Hydra·MLflow로 백본·손실함수·마이닝 실험을 관리하고, 확장성과 메타데이터 필터링 요구를 고려해 Milvus를 검색 백엔드로 채택했습니다.</figcaption>
+    </figure>
+  </section>
+
+  <section id="impl">
+    <h2>주요 구현 (이미지 검색 · 100% 단독)</h2>
+    <ol class="steps">
+      <li><h4>DINOv2/v3 + Metric Learning 파이프라인 단독 구현</h4><p>사전학습 <code>DINOv2(ViT-B/L)</code> 및 <code>DINOv3</code> 백본 위에 1024차원 Linear Projection Head를 결합하고, <code>NTXentLoss</code>와 <code>MultiSimilarityMiner</code> 조합으로 Hard Negative를 효과적으로 학습하도록 구현했습니다. 전체 학습·평가·추론 코드는 <code>Hydra + MLflow</code>로 구성했습니다.</p></li>
+      <li><h4>VectorDB 비교 분석 및 Milvus 채택</h4><p>실서비스 확장성과 메타데이터 조건 필터링을 기준으로 <code>pgvector</code>, <code>FAISS</code>, <code>Milvus</code>를 비교 검토했습니다. 대규모 1024-dim Cosine 유사도 검색과 속성 필터링을 동시에 안정적으로 지원하는 <strong>Milvus</strong>를 최종 채택해 검색 파이프라인을 연동했습니다.</p></li>
+      <li><h4>비표준 12,000개 부위 명칭 계층 스키마 · CVAT 1.1 표준화</h4><p>현장 데이터에 임의로 혼재돼 있던 12,000개의 부위 명칭을 계층적 스키마로 정리하고, CVAT 1.1 포맷과 연동되는 표준화 규칙을 수립해 학습·검색 라벨 일관성을 확보했습니다.</p></li>
+    </ol>
+  </section>
+
+  <section id="poc" class="prose">
+    <h2>3D 복원 · 파트 분할 선행연구 (PoC)</h2>
+    <p>상용 배포가 아닌 <strong>R&amp;D · PoC 검증 범위</strong>에서 2D 이미지를 3D 메시로 복원하고 부위별 파트를 분할하는 기술 검증을 수행했습니다.</p>
+    <ul>
+      <li><b>단일뷰 복원 한계 분석 (TripoSR · TRELLIS)</b>: 단일 이미지 기반 3D 복원 시 가려진 뒷면·측면 형상 왜곡과 텍스처 손실 한계를 정리하고, 멀티뷰 입력 조건과 품질 차이를 비교했습니다.</li>
+      <li><b>.ply RGBA 알파채널 전처리로 정점 색상 손실 해결</b>: 일부 3D 산출물 <code>.ply</code> 파일에서 RGBA 알파채널로 인해 정점 색상(Vertex Color)이 손실되던 문제를 원인 분석하고, 알파채널 제거 전처리를 적용해 시각화·후속 처리 정합성을 확보했습니다.</li>
+      <li><b>파트 분할 검증 (PartDistill · GLIP · SAM)</b>: 복원된 3D 객체 및 2D 뷰에서 머리·몸통·다리 등 파트를 분할하는 데모를 구현해 후속 연구 방향을 정리했습니다.</li>
+    </ul>
+  </section>
+
+  <section id="result">
+    <h2>결과</h2>
+    <div class="result-box">
+      <b>SOP 공개 벤치마크(45,047장) Recall@5 97.51% (ViT-B) / 97.31% (ViT-L)</b>
+      <span class="muted">DINOv2/v3 Metric Learning 100% 단독 구현 · Milvus VectorDB 채택 · 12,000개 부위 스키마 표준화 · 3D 복원/파트 분할 PoC 검증 완료</span>
+    </div>
+    <p class="faint" style="margin-top:10px">※ 위 Recall@5 수치는 고객 실데이터가 아닌 공개 벤치마크 Stanford Online Products(SOP) 45,047장 샘플 기준 검증 결과입니다.</p>
+
+    <h3 style="margin-top:32px">사용 기술</h3>
+    <div class="tags">
+      <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">DINOv2</span><span class="tag">DINOv3</span>
+      <span class="tag">Metric Learning</span><span class="tag">Milvus</span><span class="tag">Hydra</span><span class="tag">MLflow</span>
+      <span class="tag">CVAT</span><span class="tag">TRELLIS</span><span class="tag">TripoSR</span><span class="tag">PartDistill</span><span class="tag">GLIP</span><span class="tag">SAM</span>
+    </div>
+  </section>
+
+  <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
+</main>
+
+<footer>
+  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a> · 010-6667-5474</div>
+</footer>
+
+<script src="../assets/theme.js?v=20261221"></script>
+</body>
+</html>
