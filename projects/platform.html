@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사내 AI 플랫폼 | 이준영</title>
-<meta name="description" content="AI 코어 공통화, 문서 배치 적재 56% 단축, Harrier+PIXIE-SPLADE 교체, 동시 60명 부하테스트 0% 오류, K8s LoRA 학습·vLLM 서빙">
+<meta name="description" content="AI 코어 공통화, 문서 배치 적재 56% 단축, 실서비스 300문항 문서 적중률 92.33%, 동시 60명 부하테스트 0% 오류, K8s LoRA 학습·vLLM 서빙">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link rel="stylesheet" href="../assets/style.css?v=20261221">
 </head>
@@ -33,17 +33,17 @@
     <h1>사내 AI 플랫폼 학습·서빙·운영</h1>
     <p class="tagline">자체 베이스 AI 플랫폼의 코어 공통화, 문서 적재 최적화, 멀티 클라우드 기반 LoRA 학습·어댑터 서빙 파이프라인을 설계·구현하고 운영합니다.</p>
     <dl class="facts">
-      <div><dt>적재 최적화</dt><dd>총 처리 56.0% 단축 (2.27배)<br>p95 6.91s → 2.67s</dd></div>
-      <div><dt>검색 · 정확도</dt><dd>검색 지연 -44.2% (Recall@100 95.0%)<br>300문항 골든셋 92.33%</dd></div>
-      <div><dt>부하테스트</dt><dd>동시 60명 3회 연속 통과<br>5,806건 · 오류 0% · TTFT 3.43~3.49s</dd></div>
-      <div><dt>GPU 인프라</dt><dd>H200×8 · L40S×8<br>Time Slicing(4) · MIG · HPA(1~32)</dd></div>
+      <div><dt>적재 최적화</dt><dd>문서 적재 56.0% 단축 (2.27배)<br>p95 6.91s → 2.67s</dd></div>
+      <div><dt>실서비스 검색 정확도</dt><dd>문서 적중률 92.33% (277/300)<br>문서+페이지 88.67% (266/300)</dd></div>
+      <div><dt>부하테스트</dt><dd>동시 60명 3회 연속 통과<br>5,806건 · 오류 0% · TTFT 3.4s대</dd></div>
+      <div><dt>GPU 인프라</dt><dd>H200×8 · L40S×8<br>Time Slicing · MIG · HPA</dd></div>
     </dl>
   </header>
 
   <section id="overview" class="prose">
     <h2>개요</h2>
     <p>LLM, Embedding, Reranker, VectorDB를 프로젝트마다 따로 구축·운영하지 않고, 자체 베이스 <strong>AI 공통 플랫폼</strong> 하나에서 학습·배포·운영하도록 설계한 프로젝트입니다. 공공·국방 분야 실전 서비스와 엔터프라이즈 GPU 서빙 환경에 적용됐습니다.</p>
-    <p>과제별로 나뉘어 있던 AI 서버 저장소를 단일 코드베이스로 통합하고, 배치 임베딩 적재 최적화(56.0% 단축)와 임베딩 모델 교체(<code>BGE-M3 → Harrier + PIXIE-SPLADE</code>)로 검색 정확도(300문항 골든셋 92.33%)와 동시 60명 부하테스트(5,806건, 0% 오류)를 검증했습니다. 또한 공공·국방 실전 서비스에 멀티 클라우드 기반 K8s LoRA 추가 학습·vLLM 동적 어댑터 추론 파이프라인을 반영하고, 베어메탈 K8s 클러스터(H200×8·L40S×8)의 GPU 서빙 안정화를 수행했습니다.</p>
+    <p>과제별로 나뉘어 있던 AI 서버 저장소를 단일 코드베이스로 통합하고, 배치 임베딩 적재 최적화(56.0% 단축)와 임베딩 모델 교체(<code>BGE-M3 → Harrier + PIXIE-SPLADE</code>)·검색 단계 경량화로 <strong>실서비스 제공 문서 기반 300문항 평가에서 문서 적중률 92.33%(문서+페이지 일치 88.67%)</strong>와 <strong>동시 60명 부하테스트(5,806건, 0% 오류)</strong>를 검증했습니다. 또한 공공·국방 실전 서비스에 멀티 클라우드 기반 K8s LoRA 추가 학습·vLLM 동적 어댑터 추론 파이프라인을 반영하고, 베어메탈 K8s 클러스터(H200×8·L40S×8)의 GPU 서빙 안정화를 수행했습니다.</p>
   </section>
 
   <section id="arch">
@@ -125,9 +125,9 @@
     <h2>담당 업무</h2>
     <ul>
       <li><b>AI 코어 공통화 및 서버 통합</b>: 프로젝트별 AI 서버 저장소 2개를 단일 코드베이스로 통합하고, DB·프롬프트·기능 정책을 배포 설정으로 분리했습니다.</li>
-      <li><b>문서 적재·검색 정확도·부하 최적화</b>: 배치 임베딩으로 적재 속도를 2.27배 높이고, 임베딩 모델 교체(<code>Harrier + PIXIE-SPLADE</code>) 및 검색·가드레일 최적화로 300문항 골든셋 적중률 92.33%와 동시 60명 부하테스트(5,806건, 0% 오류)를 통과했습니다.</li>
-      <li><b>K8s 기반 LoRA 학습·서빙 파이프라인 개발 (공공·국방 실전 서비스)</b>: RBAC·PVC 구성, LoRA 학습·평가 자동화, 어댑터 캐시 서빙 API, <code>istio-proxy</code> 대응 3단 상태 머신 및 신규 모델 확장 구조(공통 학습 베이스 클래스)를 설계·구현했습니다.</li>
-      <li><b>Kubernetes GPU 서빙 플랫폼 설계·운영</b>: Docker·Harbor 빌드/배포, 베어메탈 K8s(H200×8·L40S×8)에서 L40S Time Slicing(<code>replicas: 4</code>)·MIG 하이브리드 구성, Batch Size(2~32) VRAM 프로파일링, <code>TORCH_THREADS=4</code> CPU Throttling 방지 및 HPA(1~32)를 운영했습니다.</li>
+      <li><b>문서 적재·검색 정확도·부하 최적화</b>: 배치 임베딩으로 적재 속도를 2.27배 높이고, 임베딩 모델 교체·검색 경량화·가드레일 통합 제안으로 실서비스 문서 300문항 기준 문서 적중률 92.33%(페이지 일치 88.67%)와 동시 60명 부하테스트(5,806건, 0% 오류)를 검증했습니다.</li>
+      <li><b>K8s 기반 LoRA 학습·서빙 파이프라인 개발 (공공·국방 실전 서비스)</b>: RBAC·PVC 구성, LoRA 학습·평가 자동화, 어댑터 캐시 서빙 API, 학습 컨테이너·사이드카 종료 상태 분리 판정 및 신규 모델 확장 구조(공통 학습 베이스 클래스)를 설계·구현했습니다.</li>
+      <li><b>Kubernetes GPU 서빙 플랫폼 설계·운영</b>: Docker·Harbor 빌드/배포, 베어메탈 K8s(H200×8·L40S×8)에서 L40S Time Slicing·MIG 하이브리드 구성, 배치 크기별 GPU 메모리 프로파일링, CPU 자원 제한에 따른 성능 저하 방지 및 자동 확장(HPA)을 운영했습니다.</li>
     </ul>
   </section>
 
@@ -136,7 +136,7 @@
     <ol class="steps">
       <li><h4>프로젝트별 AI 서버 공통 코드베이스 통합</h4><p>과제별로 나뉘어 있던 AI 서버 저장소 2개를 1개로 통합했습니다. RDB·VectorDB 구현을 분리해 <code>MySQL+Milvus</code>와 <code>PostgreSQL+pgvector</code>를 설정으로 선택하고 기동 시 조합을 검증하며, 프로파일 설정과 환경변수로 프롬프트 동적 로딩·Router ON/OFF·API 정책을 제어하도록 설계했습니다.</p></li>
       <li><h4>배치 임베딩 기반 문서 적재 파이프라인 최적화</h4><p>페이지마다 임베딩 API를 1건씩 호출하던 병목을 제거하기 위해 여러 페이지를 배치 단위로 묶어 요청하도록 변경했습니다. 반환된 Dense·Sparse 벡터를 문서 ID·페이지 번호·출처에 정확히 매핑해 저장하며, 동일 문서 100건(4,825페이지, 실패 0건) 기준 총 처리 시간을 177.98초에서 78.27초로 56.0% 단축(p95 6.914초 → 2.668초, 101페이지 이상 대용량 문서 62.6% 단축)했습니다.</p></li>
-      <li><h4>임베딩 교체(Harrier + PIXIE-SPLADE) 및 동시 60명 부하테스트 검증</h4><p>임베딩 모델을 <code>BGE-M3</code>에서 <code>Harrier(Dense) + PIXIE-SPLADE(Sparse)</code>로 교체하고 Hybrid K=5 검색 최적화를 적용했습니다. 공개 벤치마크 <code>SDS-KoPub-VDR</code>(40,781p · 600쿼리)에서 검색 지연을 0.156s → 0.087s(-44.2%)로 줄이면서 Recall@100을 93.3% → 95.0%로 높였고, 300문항 골든셋 문서 적중률 92.33%(277/300)·문서+페이지 88.67%(266/300)를 달성했습니다. 4×80GB GPU 환경에서 동시 60명 × 10분 부하테스트 3회 연속(총 5,806건) 오류 0%, 평균 TTFT 3.43~3.49s(P50 3.05~3.09s, P95 6.73~7.02s)를 검증했습니다.</p></li>
+      <li><h4>실서비스 문서 기반 검색 정확도 개선 및 동시 60명 부하테스트 검증</h4><p>임베딩 모델을 <code>BGE-M3</code>에서 <code>Harrier(Dense) + PIXIE-SPLADE(Sparse)</code>로 교체하고, 실서비스 제공 문서로 구축한 <strong>300문항 골든셋</strong>으로 검색 후보 수(Hybrid K=2~5)와 Reranker 제거 효과를 반복 검증했습니다. 최종 <strong>정답 문서 적중률 92.33%(277/300), 문서+페이지 일치율 88.67%(266/300)</strong>를 달성했으며, 4×80GB GPU 환경에서 동시 60명 × 10분 부하테스트 3회 연속(총 5,806건) 오류 0%, 평균 TTFT 3.43~3.49s(P50 3.05~3.09s)로 안정성을 검증했습니다.</p></li>
       <li><h4>K8s GPU Job 기반 LoRA 학습·평가 자동화 (공공·국방 실전 서비스)</h4><p>ServiceAccount RBAC 권한으로 요청별 K8s GPU Job을 생성하고 공유 PVC·Hydra 설정을 주입했습니다. 입력 prompt와 정답 completion을 분리해 답변 구간에만 학습 손실을 적용(긴 입력에서도 답변 신호 보존)하고, HyperCLOVAX·Gemma3·GPT-OSS-20B LoRA 학습, 검증 loss 기반 최적 체크포인트·조기 종료, ROUGE 평가까지 자동화했습니다.</p></li>
       <li><h4>공유 PVC 어댑터 캐시와 vLLM 동적 서빙</h4><p>학습 완료된 어댑터를 Object Storage에서 공유 PVC 캐시로 내려받을 때 파일 잠금(File Lock)으로 동시 등록 충돌을 막고, 임시 경로에서 가중치·설정을 검증한 뒤 반영하도록 구현했습니다. AI Server(Naver Cloud)가 어댑터 이름을 지정해 vLLM(Kakao Cloud)의 파일시스템 resolver로 즉시 추론하는 구조를 완성했습니다.</p></li>
       <li><h4>베어메탈 K8s GPU 서빙 안정화 및 공통 Trainer 팩토리 설계</h4><p>H200×8·L40S×8 베어메탈 K8s 클러스터에서 L40S Time Slicing(<code>replicas: 4</code>)·MIG 하이브리드 구성을 적용하고, Batch Size(2~32) VRAM 프로파일링·<code>TORCH_THREADS=4</code> 설정으로 K8s CPU Throttling을 방지했으며 HPA(1~32)로 오토스케일링을 구성했습니다. 학습 영역에서는 공통 흐름을 베이스 클래스에 모아 Hydra 팩토리 설정만으로 신규 모델을 확장할 수 있게 설계했습니다.</p></li>
@@ -154,8 +154,8 @@
   <section id="result">
     <h2>결과</h2>
     <div class="result-box">
-      <b>적재 56.0% 단축 (2.27배) · 골든셋 적중률 92.33% · 동시 60명 부하테스트 0% 오류</b>
-      <span class="muted">AI 서버 2개 → 1개 공통화, SDS-KoPub-VDR 검색 지연 -44.2%(Recall@100 95.0%), 동시 60명 3회 연속 5,806건 평균 TTFT 3.43~3.49s, 공공·국방 실전 서비스 LoRA 동적 서빙 현장 반영</span>
+      <b>적재 56.0% 단축 (2.27배) · 실서비스 문서 적중률 92.33% · 동시 60명 0% 오류</b>
+      <span class="muted">AI 서버 2개 → 1개 공통화, 실서비스 300문항 골든셋 문서+페이지 일치 88.67%, 동시 60명 3회 연속 5,806건 평균 TTFT 3.43~3.49s, 공공·국방 실전 서비스 LoRA 동적 서빙 현장 반영</span>
     </div>
     <ul class="prose" style="margin-top:16px">
       <li>적용: 공공·국방 실전 서비스(LoRA 동적 서빙·RAG) 및 엔터프라이즈 베어메탈 K8s GPU 서빙 환경</li>
@@ -174,7 +174,7 @@
 </main>
 
 <footer>
-  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a> · 010-6667-5474</div>
+  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a></div>
 </footer>
 
 <script src="../assets/theme.js?v=20261221"></script>
