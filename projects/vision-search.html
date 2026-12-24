@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>시각 표현 기반 이미지 검색 · 3D 복원 PoC | 이준영</title>
-<meta name="description" content="DINOv2/v3 Metric Learning 단독 구현(SOP 공개 벤치마크 Recall@5 97.51%), Milvus VectorDB 채택, 12,000개 부위 스키마 표준화 및 3D 복원·파트 분할 선행연구/PoC">
+<meta name="description" content="DINOv2/v3 Metric Learning 단독 구현(공개 벤치마크 SOP Recall@5 97.51%), Milvus VectorDB 채택, 12,000개 부위 스키마 표준화 및 3D 복원·파트 분할 선행연구/PoC">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link rel="stylesheet" href="../assets/style.css?v=20261221">
 </head>
@@ -28,11 +28,11 @@
   <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
 
   <header class="p-hero">
-    <div class="meta">오케스트로AGI · 2024.12 – 2025.12</div>
+    <div class="meta">오케스트로AGI · 2024.12 – 2025.12 · 이미지 검색 단독 구현 · 3D 선행연구(PoC)</div>
     <h1>시각 표현 기반 이미지 검색 · 3D 복원 PoC</h1>
-    <p class="tagline">DINOv2/v3 기반 Metric Learning 이미지 검색 파이프라인을 100% 단독 구현하고, VectorDB 비교 선정·대규모 부위 명칭 표준화 및 3D 복원·파트 분할 선행연구(PoC)를 수행했습니다.</p>
+    <p class="tagline">DINOv2/v3 기반 Metric Learning 이미지 검색 파이프라인을 설계·구현하고, VectorDB 비교 선정·대규모 부위 명칭 표준화 및 3D 복원·파트 분할 선행연구(PoC)를 수행했습니다.</p>
     <dl class="facts">
-      <div><dt>기여도</dt><dd>이미지 검색 파이프라인<br>100% 단독 구현</dd></div>
+      <div><dt>담당 범위</dt><dd>이미지 검색 파이프라인<br>설계·학습·검색 단독 구현</dd></div>
       <div><dt>공개 벤치마크</dt><dd>SOP (45,047장 샘플)<br>Recall@5 97.51% (ViT-B)</dd></div>
       <div><dt>VectorDB 선정</dt><dd>pgvector · FAISS · Milvus 비교<br>Milvus 채택 (1024-dim)</dd></div>
       <div><dt>데이터 표준화</dt><dd>비표준 12,000개 부위 명칭<br>계층 스키마 · CVAT 1.1</dd></div>
@@ -41,7 +41,7 @@
 
   <section id="overview" class="prose">
     <h2>개요</h2>
-    <p>수만 장 규모의 이미지 데이터에서 시각적으로 유사한 객체를 정확하고 빠르게 검색하기 위해 <strong>DINOv2(ViT-B/L) · DINOv3</strong> 백본 기반의 Metric Learning 파이프라인을 처음부터 끝까지 단독으로 설계·구현했습니다. 학습 설정과 실험 추적은 <code>Hydra + MLflow</code>로 표준화해 재현성을 확보했습니다.</p>
+    <p>수만 장 규모의 이미지 데이터에서 시각적으로 유사한 객체를 정확하고 빠르게 검색하기 위해 <strong>DINOv2(ViT-B/L) · DINOv3</strong> 백본 기반의 Metric Learning 파이프라인을 설계·구현했습니다. 학습 설정과 실험 추적은 <code>Hydra + MLflow</code>로 표준화해 재현성을 확보했습니다.</p>
     <p>별도로 선행연구(R&amp;D/PoC) 단계에서 단일·멀티뷰 이미지로부터 3D 메시를 복원하고 부위별 파트를 분할하는 파이프라인(<code>TRELLIS</code>, <code>TripoSR</code>, <code>PartDistill</code>, <code>GLIP · SAM</code>)의 현장 적용 가능성과 기술적 한계를 검증했습니다.</p>
   </section>
 
@@ -63,9 +63,9 @@
   </section>
 
   <section id="impl">
-    <h2>주요 구현 (이미지 검색 · 100% 단독)</h2>
+    <h2>주요 구현 (이미지 검색)</h2>
     <ol class="steps">
-      <li><h4>DINOv2/v3 + Metric Learning 파이프라인 단독 구현</h4><p>사전학습 <code>DINOv2(ViT-B/L)</code> 및 <code>DINOv3</code> 백본 위에 1024차원 Linear Projection Head를 결합하고, <code>NTXentLoss</code>와 <code>MultiSimilarityMiner</code> 조합으로 Hard Negative를 효과적으로 학습하도록 구현했습니다. 전체 학습·평가·추론 코드는 <code>Hydra + MLflow</code>로 구성했습니다.</p></li>
+      <li><h4>DINOv2/v3 + Metric Learning 파이프라인 구현</h4><p>사전학습 <code>DINOv2(ViT-B/L)</code> 및 <code>DINOv3</code> 백본 위에 1024차원 Linear Projection Head를 결합하고, <code>NTXentLoss</code>와 <code>MultiSimilarityMiner</code> 조합으로 Hard Negative를 효과적으로 학습하도록 구현했습니다. 전체 학습·평가·추론 코드는 <code>Hydra + MLflow</code>로 구성했습니다.</p></li>
       <li><h4>VectorDB 비교 분석 및 Milvus 채택</h4><p>실서비스 확장성과 메타데이터 조건 필터링을 기준으로 <code>pgvector</code>, <code>FAISS</code>, <code>Milvus</code>를 비교 검토했습니다. 대규모 1024-dim Cosine 유사도 검색과 속성 필터링을 동시에 안정적으로 지원하는 <strong>Milvus</strong>를 최종 채택해 검색 파이프라인을 연동했습니다.</p></li>
       <li><h4>비표준 12,000개 부위 명칭 계층 스키마 · CVAT 1.1 표준화</h4><p>현장 데이터에 임의로 혼재돼 있던 12,000개의 부위 명칭을 계층적 스키마로 정리하고, CVAT 1.1 포맷과 연동되는 표준화 규칙을 수립해 학습·검색 라벨 일관성을 확보했습니다.</p></li>
     </ol>
@@ -84,10 +84,10 @@
   <section id="result">
     <h2>결과</h2>
     <div class="result-box">
-      <b>SOP 공개 벤치마크(45,047장) Recall@5 97.51% (ViT-B) / 97.31% (ViT-L)</b>
-      <span class="muted">DINOv2/v3 Metric Learning 100% 단독 구현 · Milvus VectorDB 채택 · 12,000개 부위 스키마 표준화 · 3D 복원/파트 분할 PoC 검증 완료</span>
+      <b>공개 벤치마크(SOP 45,047장) 기준 Recall@5 97.51% (ViT-B) / 97.31% (ViT-L)</b>
+      <span class="muted">DINOv2/v3 Metric Learning 파이프라인 단독 구현 · Milvus VectorDB 채택 · 12,000개 부위 스키마 표준화 · 3D 복원/파트 분할 PoC 검증 완료</span>
     </div>
-    <p class="faint" style="margin-top:10px">※ 위 Recall@5 수치는 고객 실데이터가 아닌 공개 벤치마크 Stanford Online Products(SOP) 45,047장 샘플 기준 검증 결과입니다.</p>
+    <p class="faint" style="margin-top:10px">※ 공개 벤치마크 데이터셋 Stanford Online Products(SOP) 45,047장 샘플 기준 검증 결과입니다.</p>
 
     <h3 style="margin-top:32px">사용 기술</h3>
     <div class="tags">
@@ -101,7 +101,7 @@
 </main>
 
 <footer>
-  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a> · 010-6667-5474</div>
+  <div class="wrap">© 2026 이준영 · <a href="mailto:tfg0074@gmail.com">tfg0074@gmail.com</a></div>
 </footer>
 
 <script src="../assets/theme.js?v=20261221"></script>

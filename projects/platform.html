@@ -29,7 +29,7 @@
   <a class="back" href="../index.html#projects">← 프로젝트 목록으로</a>
 
   <header class="p-hero">
-    <div class="meta">오케스트로AGI · 2025.09 – 진행 중</div>
+    <div class="meta">오케스트로AGI · 2025.09 – 진행 중 · AI 파트 2명 · 실서비스 적용</div>
     <h1>사내 AI 플랫폼 학습·서빙·운영</h1>
     <p class="tagline">자체 베이스 AI 플랫폼의 코어 공통화, 문서 적재 최적화, 멀티 클라우드 기반 LoRA 학습·어댑터 서빙 파이프라인을 설계·구현하고 운영합니다.</p>
     <dl class="facts">
@@ -77,7 +77,7 @@
       <div class="arch-title">② RAG 응답 최적화 및 문서 배치 적재 흐름</div>
       <div class="stack">
         <div class="flow">
-          <div class="node in"><b>사용자 질문</b><small>가드레일 1회 선판단 제안</small></div>
+          <div class="node in"><b>사용자 질문</b><small>질문 기준 가드레일 1회 선판단</small></div>
           <span class="arr" aria-hidden="true"></span>
           <div class="node"><b>Query Rewriting</b></div>
           <span class="arr" aria-hidden="true"></span>
@@ -125,7 +125,7 @@
     <h2>담당 업무</h2>
     <ul>
       <li><b>AI 코어 공통화 및 서버 통합</b>: 프로젝트별 AI 서버 저장소 2개를 단일 코드베이스로 통합하고, DB·프롬프트·기능 정책을 배포 설정으로 분리했습니다.</li>
-      <li><b>문서 적재·검색 정확도·부하 최적화</b>: 배치 임베딩으로 적재 속도를 2.27배 높이고, 임베딩 모델 교체·검색 경량화·가드레일 통합 제안으로 실서비스 문서 300문항 기준 문서 적중률 92.33%(페이지 일치 88.67%)와 동시 60명 부하테스트(5,806건, 0% 오류)를 검증했습니다.</li>
+      <li><b>문서 적재·검색 정확도·부하 최적화</b>: 배치 임베딩으로 적재 속도를 2.27배 높이고, 임베딩 모델 교체·검색 경량화·가드레일 1회 선판단 로직 변경으로 실서비스 문서 300문항 기준 문서 적중률 92.33%(페이지 일치 88.67%)와 동시 60명 부하테스트(5,806건, 0% 오류)를 검증했습니다.</li>
       <li><b>K8s 기반 LoRA 학습·서빙 파이프라인 개발 (공공·국방 실전 서비스)</b>: RBAC·PVC 구성, LoRA 학습·평가 자동화, 어댑터 캐시 서빙 API, 학습 컨테이너·사이드카 종료 상태 분리 판정 및 신규 모델 확장 구조(공통 학습 베이스 클래스)를 설계·구현했습니다.</li>
       <li><b>Kubernetes GPU 서빙 플랫폼 설계·운영</b>: Docker·Harbor 빌드/배포, 베어메탈 K8s(H200×8·L40S×8)에서 L40S Time Slicing·MIG 하이브리드 구성, 배치 크기별 GPU 메모리 프로파일링, CPU 자원 제한에 따른 성능 저하 방지 및 자동 확장(HPA)을 운영했습니다.</li>
     </ul>
@@ -139,14 +139,14 @@
       <li><h4>실서비스 문서 기반 검색 정확도 개선 및 동시 60명 부하테스트 검증</h4><p>임베딩 모델을 <code>BGE-M3</code>에서 <code>Harrier(Dense) + PIXIE-SPLADE(Sparse)</code>로 교체하고, 실서비스 제공 문서로 구축한 <strong>300문항 골든셋</strong>으로 검색 후보 수(Hybrid K=2~5)와 Reranker 제거 효과를 반복 검증했습니다. 최종 <strong>정답 문서 적중률 92.33%(277/300), 문서+페이지 일치율 88.67%(266/300)</strong>를 달성했으며, 4×80GB GPU 환경에서 동시 60명 × 10분 부하테스트 3회 연속(총 5,806건) 오류 0%, 평균 TTFT 3.43~3.49s(P50 3.05~3.09s)로 안정성을 검증했습니다.</p></li>
       <li><h4>K8s GPU Job 기반 LoRA 학습·평가 자동화 (공공·국방 실전 서비스)</h4><p>ServiceAccount RBAC 권한으로 요청별 K8s GPU Job을 생성하고 공유 PVC·Hydra 설정을 주입했습니다. 입력 prompt와 정답 completion을 분리해 답변 구간에만 학습 손실을 적용(긴 입력에서도 답변 신호 보존)하고, HyperCLOVAX·Gemma3·GPT-OSS-20B LoRA 학습, 검증 loss 기반 최적 체크포인트·조기 종료, ROUGE 평가까지 자동화했습니다.</p></li>
       <li><h4>공유 PVC 어댑터 캐시와 vLLM 동적 서빙</h4><p>학습 완료된 어댑터를 Object Storage에서 공유 PVC 캐시로 내려받을 때 파일 잠금(File Lock)으로 동시 등록 충돌을 막고, 임시 경로에서 가중치·설정을 검증한 뒤 반영하도록 구현했습니다. AI Server(Naver Cloud)가 어댑터 이름을 지정해 vLLM(Kakao Cloud)의 파일시스템 resolver로 즉시 추론하는 구조를 완성했습니다.</p></li>
-      <li><h4>베어메탈 K8s GPU 서빙 안정화 및 공통 Trainer 팩토리 설계</h4><p>H200×8·L40S×8 베어메탈 K8s 클러스터에서 L40S Time Slicing(<code>replicas: 4</code>)·MIG 하이브리드 구성을 적용하고, Batch Size(2~32) VRAM 프로파일링·<code>TORCH_THREADS=4</code> 설정으로 K8s CPU Throttling을 방지했으며 HPA(1~32)로 오토스케일링을 구성했습니다. 학습 영역에서는 공통 흐름을 베이스 클래스에 모아 Hydra 팩토리 설정만으로 신규 모델을 확장할 수 있게 설계했습니다.</p></li>
+      <li><h4>베어메탈 K8s GPU 서빙 안정화 및 공통 Trainer 팩토리 설계</h4><p>H200×8·L40S×8 베어메탈 K8s 클러스터에서 L40S Time Slicing·MIG 하이브리드 구성을 적용하고, 배치 크기별 GPU 메모리 프로파일링과 CPU 자원 제한에 따른 병목 방지 및 자동 확장(HPA)을 구성했습니다. 학습 영역에서는 공통 흐름을 베이스 클래스에 모아 Hydra 팩토리 설정만으로 신규 모델을 확장할 수 있게 설계했습니다.</p></li>
     </ol>
   </section>
 
   <section id="retro" class="prose">
     <h2>트러블슈팅 · 의사결정</h2>
     <ul>
-      <li><b>RAG 지연 분석, 가드레일 통합 제안 및 부하 검증</b>: 동시 사용자 증가 시 첫 토큰 응답 지연을 줄이기 위해 Search Top-K·Reranker 제거/축소(Hybrid K=5)와 프롬프트 경량화를 적용하고, 질문+페이지 청크에 2회 동작하던 가드레일을 질문 단계 1회 선판단으로 통합 제안했습니다. 그 결과 초기 동시 15명 평균 TTFT 3초에 이어 동시 60명 10분 부하테스트 3회 연속(5,806건) 0% 오류·평균 TTFT 3.43~3.49s로 안정성을 입증했습니다.</li>
+      <li><b>RAG 지연 분석, 가드레일 로직 변경 및 부하 검증</b>: 동시 사용자 증가 시 첫 토큰 응답 지연을 줄이기 위해 Search Top-K·Reranker 경량화와 프롬프트 축소를 적용했습니다. 특히 기존 로직에서 검색 청크가 가드레일과 답변 생성 양쪽에 중복 입력되던 병목을 제기해, <strong>가드레일은 질문만으로 선판단하고 답변 생성 단계에서만 청크를 참조하도록 로직을 변경·적용</strong>했습니다. 그 결과 초기 동시 15명 평균 TTFT 3초에 이어 동시 60명 10분 부하테스트 3회 연속(5,806건) 0% 오류·평균 TTFT 3.43~3.49s로 안정성을 입증했습니다.</li>
       <li><b>istio-proxy 사이드카 종료 상태 분리 판정(3단 상태 머신) 및 통신 장애 대응</b>: K8s Job 상태만 보면 <code>istio-proxy</code> 사이드카 종료 상태에 따라 학습 실패가 성공으로 오판되는 문제가 있었습니다. 학습 코드의 <code>status.json</code>과 K8s Job·trainer 컨테이너 상태를 교차 검증하는 3단 상태 머신과 단위 테스트를 구현해 오판을 차단하고, Pod 로그 보관 및 Object Storage 지수 백오프 재시도를 추가해 현장 운영 안정성을 높였습니다.</li>
     </ul>
   </section>
