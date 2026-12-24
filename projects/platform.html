@@ -81,7 +81,7 @@
           <span class="arr" aria-hidden="true"></span>
           <div class="node"><b>Query Rewriting</b></div>
           <span class="arr" aria-hidden="true"></span>
-          <div class="node key"><b>Hybrid Search · Rerank</b><small>Harrier+PIXIE-SPLADE<br>Top-K 축소 · 프롬프트 경량화</small></div>
+          <div class="node key"><b>Hybrid Search · Rerank (선택)</b><small>인프라 조건에 따라 ON/OFF<br>Harrier+PIXIE-SPLADE · Top-K 조정</small></div>
           <span class="arr" aria-hidden="true"></span>
           <div class="node out"><b>LLM Generation</b><small>동시 60명 0% 오류<br>평균 TTFT 3.43~3.49s</small></div>
         </div>
@@ -136,7 +136,7 @@
     <ol class="steps">
       <li><h4>프로젝트별 AI 서버 공통 코드베이스 통합</h4><p>과제별로 나뉘어 있던 AI 서버 저장소 2개를 1개로 통합했습니다. RDB·VectorDB 구현을 분리해 <code>MySQL+Milvus</code>와 <code>PostgreSQL+pgvector</code>를 설정으로 선택하고 기동 시 조합을 검증하며, 프로파일 설정과 환경변수로 프롬프트 동적 로딩·Router ON/OFF·API 정책을 제어하도록 설계했습니다.</p></li>
       <li><h4>배치 임베딩 기반 문서 적재 파이프라인 최적화</h4><p>페이지마다 임베딩 API를 1건씩 호출하던 병목을 제거하기 위해 여러 페이지를 배치 단위로 묶어 요청하도록 변경했습니다. 반환된 Dense·Sparse 벡터를 문서 ID·페이지 번호·출처에 정확히 매핑해 저장하며, 동일 문서 100건(4,825페이지, 실패 0건) 기준 총 처리 시간을 177.98초에서 78.27초로 56.0% 단축(p95 6.914초 → 2.668초, 101페이지 이상 대용량 문서 62.6% 단축)했습니다.</p></li>
-      <li><h4>실서비스 문서 기반 검색 정확도 개선 및 동시 60명 부하테스트 검증</h4><p>임베딩 모델을 <code>BGE-M3</code>에서 <code>Harrier(Dense) + PIXIE-SPLADE(Sparse)</code>로 교체하고, 실서비스 제공 문서로 구축한 <strong>300문항 골든셋</strong>으로 검색 후보 수(Hybrid K=2~5)와 Reranker 제거 효과를 반복 검증했습니다. 최종 <strong>정답 문서 적중률 92.33%(277/300), 문서+페이지 일치율 88.67%(266/300)</strong>를 달성했으며, 4×80GB GPU 환경에서 동시 60명 × 10분 부하테스트 3회 연속(총 5,806건) 오류 0%, 평균 TTFT 3.43~3.49s(P50 3.05~3.09s)로 안정성을 검증했습니다.</p></li>
+      <li><h4>실서비스 문서 기반 검색 정확도 개선 및 동시 60명 부하테스트 검증</h4><p>임베딩 모델을 <code>BGE-M3</code>에서 <code>Harrier(Dense) + PIXIE-SPLADE(Sparse)</code>로 교체하고, 실서비스 제공 문서로 구축한 <strong>300문항 골든셋</strong>으로 검색 후보 수(Hybrid K=2~5)와 Reranker 적용 여부를 반복 검증했습니다. GPU 자원과 동시 응답 속도가 제약된 환경에서는 Reranker를 제거해 경량화하고, 고성능 GPU 인프라가 확보된 환경에서는 선택적으로 활성화할 수 있도록 구성했습니다. 최종 <strong>정답 문서 적중률 92.33%(277/300), 문서+페이지 일치율 88.67%(266/300)</strong>를 달성했으며, 4×80GB GPU 환경에서 동시 60명 × 10분 부하테스트 3회 연속(총 5,806건) 오류 0%, 평균 TTFT 3.43~3.49s(P50 3.05~3.09s)로 안정성을 검증했습니다.</p></li>
       <li><h4>K8s GPU Job 기반 LoRA 학습·평가 자동화 (공공·국방 실전 서비스)</h4><p>ServiceAccount RBAC 권한으로 요청별 K8s GPU Job을 생성하고 공유 PVC·Hydra 설정을 주입했습니다. 입력 prompt와 정답 completion을 분리해 답변 구간에만 학습 손실을 적용(긴 입력에서도 답변 신호 보존)하고, HyperCLOVAX·Gemma3·GPT-OSS-20B LoRA 학습, 검증 loss 기반 최적 체크포인트·조기 종료, ROUGE 평가까지 자동화했습니다.</p></li>
       <li><h4>공유 PVC 어댑터 캐시와 vLLM 동적 서빙</h4><p>학습 완료된 어댑터를 Object Storage에서 공유 PVC 캐시로 내려받을 때 파일 잠금(File Lock)으로 동시 등록 충돌을 막고, 임시 경로에서 가중치·설정을 검증한 뒤 반영하도록 구현했습니다. AI Server(Naver Cloud)가 어댑터 이름을 지정해 vLLM(Kakao Cloud)의 파일시스템 resolver로 즉시 추론하는 구조를 완성했습니다.</p></li>
       <li><h4>베어메탈 K8s GPU 서빙 안정화 및 공통 Trainer 팩토리 설계</h4><p>H200×8·L40S×8 베어메탈 K8s 클러스터에서 L40S Time Slicing·MIG 하이브리드 구성을 적용하고, 배치 크기별 GPU 메모리 프로파일링과 CPU 자원 제한에 따른 병목 방지 및 자동 확장(HPA)을 구성했습니다. 학습 영역에서는 공통 흐름을 베이스 클래스에 모아 Hydra 팩토리 설정만으로 신규 모델을 확장할 수 있게 설계했습니다.</p></li>
